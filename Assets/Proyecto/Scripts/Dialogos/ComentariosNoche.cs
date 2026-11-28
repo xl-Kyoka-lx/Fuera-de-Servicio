@@ -12,9 +12,70 @@ public static class ComentariosNoche
         var lineas = new List<LineaDialogo>();
         if (data == null) return lineas;
 
+        Agregar(lineas, ComentarioGanancia(data, resumen));
         Agregar(lineas, ComentarioGente(resumen));
         Agregar(lineas, ComentarioDinero(data));
         return lineas;
+    }
+
+    public static float margenParecido = 0.2f;
+
+    private static string ComentarioGanancia(GameData data, ResumenDiaData resumen)
+    {
+        if (resumen == null) return null;
+
+        if (data.diaActual <= 1)
+            return Elegir(
+                "Mi primer día a cargo. No estuvo tan mal.",
+                "Primer día listo. Papá hacía que pareciera fácil.");
+
+        int hoy = resumen.DineroGanado;
+        int ayer = resumen.dineroGanadoAyer;
+        int etapa = Mathf.Clamp(data.Semana - 1, 0, 2);
+
+        bool mejor = hoy > ayer * (1f + margenParecido) && hoy > 0;
+        bool peor = hoy <= 0 || hoy < ayer * (1f - margenParecido);
+
+        if (mejor)
+            switch (etapa)
+            {
+                case 0: return Elegir(
+                    "¡Hoy me fue mejor que ayer! Creo que le estoy agarrando la mano.",
+                    "Subió más gente que ayer. Papá estaría contento.");
+                case 1: return Elegir(
+                    "Hoy fue un buen día. Ojalá se repita.",
+                    "Más que ayer. Me sirve para respirar un poco.");
+                default: return Elegir(
+                    "Hoy me fue mejor, pero no sé cuánto va a durar.",
+                    "Un buen día. Ya casi no me acordaba de cómo era eso.");
+            }
+
+        if (peor)
+            switch (etapa)
+            {
+                case 0: return Elegir(
+                    "Hoy gané menos que ayer. Mañana será mejor.",
+                    "Un día flojo, pero recién estoy empezando.");
+                case 1: return Elegir(
+                    "Menos que ayer... no puedo seguir así.",
+                    "Cada vez deja menos el ascensor. Algo tengo que hacer.");
+                default: return Elegir(
+                    "Otra vez menos que ayer. Ya ni me sorprende.",
+                    "Papá... ¿cómo lo aguantaste tantos años?");
+            }
+
+        switch (etapa)
+        {
+            case 0: return Elegir(
+                "Un día parecido a ayer. Poco a poco.",
+                "Ni mejor ni peor que ayer. Vamos bien.");
+            case 1: return Elegir(
+                "Igual que ayer. No sé si eso es bueno.",
+                "Otro día más, igual que el anterior.");
+            default: return Elegir(
+                "Lo mismo de siempre. Subir, bajar, cobrar.",
+                "Un día igual a todos. Estoy cansado.");
+        }
     }
 
     private static string ComentarioGente(ResumenDiaData resumen)

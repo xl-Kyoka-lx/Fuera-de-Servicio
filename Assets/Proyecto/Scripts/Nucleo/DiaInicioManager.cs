@@ -20,7 +20,8 @@ public class DiaInicioManager : MonoBehaviour
         GameManager.Instance.ResumenDia.IniciarDia(
             data.dineroTotal,
             data.contadorLimpieza,
-            data.contadorGrasa
+            data.contadorGrasa,
+            data.diaActual
         );
 
         Debug.Log("📊 Día iniciado, resumen reseteado");

@@ -19,6 +19,11 @@ public class ResumenDiaData : ScriptableObject
     [Tooltip("Eventos de la gente del día anterior, para saber si ensucian más que antes")]
     public int eventosDeLaGenteAyer;
 
+    [Tooltip("Dinero ganado el día anterior, para que el protagonista compare cómo le fue hoy")]
+    public int dineroGanadoAyer;
+    [Tooltip("Día de la partida en que se inició este resumen")]
+    public int diaIniciado;
+
     [Header("=== SNAPSHOT DEL FINAL ===")]
     public int dineroFinDia;
 
@@ -26,8 +31,16 @@ public class ResumenDiaData : ScriptableObject
     public int DineroGanado => dineroFinDia - dineroInicioDia;
     public int PasajerosTransportados => pasajerosTotalesTransportados;
 
-    public void IniciarDia(int dineroActual, float limpieza, float polea)
+    public void IniciarDia(int dineroActual, float limpieza, float polea, int dia)
     {
+        bool diaNuevo = dia != diaIniciado;
+        if (diaNuevo)
+        {
+            dineroGanadoAyer = DineroGanado;
+            eventosDeLaGenteAyer = eventosDeLaGente;
+        }
+        diaIniciado = dia;
+
         dineroInicioDia = dineroActual;
         limpiezaInicioDia = limpieza;
         poleaInicioDia = polea;
@@ -35,7 +48,6 @@ public class ResumenDiaData : ScriptableObject
         eventosOcurridos = 0;
         pasajerosTotalesTransportados = 0;
 
-        eventosDeLaGenteAyer = eventosDeLaGente;
         eventosDeLaGente = 0;
         poleasTrabadas = 0;
 
@@ -71,6 +83,8 @@ public class ResumenDiaData : ScriptableObject
         eventosDeLaGente = 0;
         poleasTrabadas = 0;
         eventosDeLaGenteAyer = 0;
+        dineroGanadoAyer = 0;
+        diaIniciado = 0;
 
         dineroFinDia = 0;
 
