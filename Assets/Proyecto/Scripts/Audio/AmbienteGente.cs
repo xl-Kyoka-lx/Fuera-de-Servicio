@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class AmbienteGente : MonoBehaviour
 {
     private AudioSource fuente;
-    private float sinPasajeros;
-    private float proximaRevision;
-    private bool hayPasajeros;
+    private float esperaProxima = -1f;
+    private float inactivo;
+    private bool yaSonoPorInactividad;
 
     private void Awake()
     {
@@ -16,32 +17,53 @@ public class AmbienteGente : MonoBehaviour
     private void Update()
     {
         var b = Sonidos.Biblioteca;
-        // Al perder, la pantalla de derrota baja este sonido: no pisarle el volumen
         if (b == null || PantallaFueraDeServicio.Mostrando) return;
 
-        // Para que el cambio en Opciones se note aunque esté sonando
         if (fuente.isPlaying) fuente.volume = b.volumenGente * Configuracion.VolumenAmbiente;
 
         if (PausaJuego.Pausado) return;
 
-        if (Time.time >= proximaRevision)
+        if (esperaProxima < 0f) esperaProxima = ProximaEspera(b);
+
+        if (HuboInput())
         {
-            proximaRevision = Time.time + 0.5f;
-            hayPasajeros = FindAnyObjectByType<Pasajero>() != null;
+            inactivo = 0f;
+            yaSonoPorInactividad = false;
+        }
+        else
+        {
+            inactivo += Time.deltaTime;
         }
 
-        if (hayPasajeros || fuente.isPlaying)
-        {
-            sinPasajeros = 0f;
-            return;
-        }
+        if (fuente.isPlaying) return;
 
-        sinPasajeros += Time.deltaTime;
-        if (sinPasajeros >= b.segundosSinPasajeros)
+        esperaProxima -= Time.deltaTime;
+
+        bool porInactividad = !yaSonoPorInactividad
+                              && b.segundosInactivoParaGente > 0f
+                              && inactivo >= b.segundosInactivoParaGente;
+
+        if (esperaProxima <= 0f || porInactividad)
         {
-            sinPasajeros = 0f;
+            if (porInactividad) yaSonoPorInactividad = true;
             Sonar(b);
+            esperaProxima = ProximaEspera(b);
         }
+    }
+
+    private static float ProximaEspera(BibliotecaSonidos b)
+    {
+        return Random.Range(b.intervaloGenteMin, Mathf.Max(b.intervaloGenteMin, b.intervaloGenteMax));
+    }
+
+    private static bool HuboInput()
+    {
+        var teclado = Keyboard.current;
+        if (teclado != null && teclado.anyKey.isPressed) return true;
+
+        var mouse = Mouse.current;
+        if (mouse == null) return false;
+        return mouse.leftButton.isPressed || mouse.rightButton.isPressed || mouse.delta.ReadValue().sqrMagnitude > 0.01f;
     }
 
     private void Sonar(BibliotecaSonidos b)

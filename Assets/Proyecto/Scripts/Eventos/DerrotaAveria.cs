@@ -9,6 +9,8 @@ public class DerrotaAveria : MonoBehaviour
     public string titulo = "El ascensor se averió";
     [TextArea] public string mensaje = "El mantenimiento llegó a 0 y el ascensor ya no arranca.";
     public string textoBoton = "Volver al menú";
+    [Tooltip("Lo que dice el protagonista mientras la pantalla se va a negro")]
+    [TextArea] public string fraseFinal = "No, no, no... papá, se cortó... No pude sostenerlo, ya no podré seguir... Papá, perdón, perdón, perdón.";
     [Tooltip("Nombre exacto de la escena del menú principal")]
     public string escenaMenu = "Menu inicio";
     [Tooltip("Segundos de espera antes de mostrar la pantalla")]
@@ -44,6 +46,6 @@ public class DerrotaAveria : MonoBehaviour
     {
         yield return PausaManager.Esperar(retraso);
 
-        PantallaFueraDeServicio.Mostrar(escenaMenu);
+        PantallaFueraDeServicio.Mostrar(escenaMenu, fraseFinal);
     }
 }

@@ -16,11 +16,11 @@ public class MenuPrincipal : MonoBehaviour
 
     public const string ClavePartida = "PartidaIniciada";
 
-    // Se llama al perder: borra la partida guardada para que "Continuar" quede desactivado.
     public static void BorrarPartidaGuardada()
     {
         PlayerPrefs.DeleteKey(ClavePartida);
         PlayerPrefs.Save();
+        GuardadoPartida.Borrar();
     }
 
     private void Start()
@@ -45,9 +45,11 @@ public class MenuPrincipal : MonoBehaviour
 
     public void NuevaPartida()
     {
-        PlayerPrefs.DeleteAll();
+        PlayerPrefs.DeleteKey("IntroVista");
+        PlayerPrefs.DeleteKey("TutorialHecho");
+        GuardadoPartida.Borrar();
         PlayerPrefs.SetInt(clavePartidaGuardada, 1);
-        Configuracion.Guardar();
+        PlayerPrefs.Save();
 
         if (GameManager.Instance != null)
         {

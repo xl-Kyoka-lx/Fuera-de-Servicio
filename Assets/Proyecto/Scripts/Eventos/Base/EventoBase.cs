@@ -11,6 +11,8 @@ public abstract class EventoBase : MonoBehaviour
     protected float timer = 0f;
     protected bool terminado = false;
 
+    protected virtual bool CausadoPorLaGente => false;
+
     protected virtual void Start() { }
 
     protected virtual void Update()
@@ -24,7 +26,11 @@ public abstract class EventoBase : MonoBehaviour
         if (terminado) return;
         terminado = true;
         if (GameManager.Instance != null && GameManager.Instance.ResumenDia != null)
+        {
             GameManager.Instance.ResumenDia.RegistrarEvento();
+            if (CausadoPorLaGente)
+                GameManager.Instance.ResumenDia.RegistrarEventoDeLaGente(this is EventoPoleaTrabada);
+        }
 
         OnTerminado?.Invoke();
 

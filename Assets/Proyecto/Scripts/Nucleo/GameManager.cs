@@ -48,10 +48,14 @@ public class GameManager : MonoBehaviour
 
             SceneManager.sceneLoaded += AlCargarEscena;
             if (gameData != null)
-                gameData.FijarValoresDelDia();
-
-            if (gameData != null)
+            {
                 gameData.CapturarValoresIniciales();
+
+                if (PlayerPrefs.HasKey(MenuPrincipal.ClavePartida))
+                    GuardadoPartida.Cargar(gameData, resumenDia);
+
+                gameData.FijarValoresDelDia();
+            }
 
             Debug.Log($"GameManager registrado y persistente. Escena: {gameObject.scene.name}");
         }

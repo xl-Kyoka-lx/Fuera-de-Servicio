@@ -13,6 +13,9 @@ public class PaymentManager : MonoBehaviour
     public TextMeshProUGUI textoDineroActual;
     public bool esperandoPago = false;
 
+    [Tooltip("Lo que dice el protagonista mientras la pantalla se va a negro al no poder pagar")]
+    [TextArea] public string fraseFinal = "No me alcanzó... Di todo lo que tenía y aun así no pude hacerlo, papá. ¿Qué es lo que haré ahora? La gente ya no podrá subir por aquí.";
+
     public event Action OnPagoExitoso;
     public event Action OnDerrota;
     private GameData gameData;
@@ -119,7 +122,10 @@ public class PaymentManager : MonoBehaviour
     private void IrAEscenaDia()
     {
         if (gameData != null)
+        {
             gameData.horaActual = 7;
+            GuardadoPartida.Guardar(gameData, GameManager.Instance != null ? GameManager.Instance.ResumenDia : null);
+        }
 
         SceneManager.LoadScene(nombreEscenaDia);
     }
@@ -128,7 +134,7 @@ public class PaymentManager : MonoBehaviour
     {
         esperandoPago = false;
         if (panelPago != null) panelPago.SetActive(false);
-        PantallaFueraDeServicio.Mostrar();
+        PantallaFueraDeServicio.Mostrar(frase: fraseFinal);
 
         OnDerrota?.Invoke();
     }

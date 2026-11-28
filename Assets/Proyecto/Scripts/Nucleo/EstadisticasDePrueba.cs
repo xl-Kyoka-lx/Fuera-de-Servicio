@@ -50,14 +50,26 @@ public class EstadisticasDePrueba : MonoBehaviour
     private float respaldoLimpiezaDelDia;
     private int respaldoHoraReloj;
 
+    private ClockManager reloj;
+
     private GameData Data =>
         GameManager.Instance != null ? GameManager.Instance.GameData : null;
+
+    private ClockManager Reloj
+    {
+        get
+        {
+            if (reloj == null) reloj = FindAnyObjectByType<ClockManager>();
+            return reloj;
+        }
+    }
 
     private void Start()
     {
         Sincronizar();
     }
 
+#if UNITY_EDITOR
     private void Update()
     {
         var d = Data;
@@ -67,7 +79,7 @@ public class EstadisticasDePrueba : MonoBehaviour
         popularidadActual = d.contadorPopularidad;
         mantenimientoActual = d.contadorGrasa;
         limpiezaActual = d.contadorLimpieza;
-        var reloj = FindAnyObjectByType<ClockManager>();
+        var reloj = Reloj;
         horaActual = reloj != null ? reloj.horaActual : d.horaActual;
         diaActual = d.diaActual;
         semanaActual = d.Semana;
@@ -81,6 +93,7 @@ public class EstadisticasDePrueba : MonoBehaviour
         maxGanadoEnUnDiaActual = d.maxGanadoEnUnDia;
         maxPerdidoEnUnDiaActual = d.maxPerdidoEnUnDia;
     }
+#endif
 
     private void OnValidate()
     {
@@ -114,7 +127,7 @@ public class EstadisticasDePrueba : MonoBehaviour
         respaldoMantenimientoDelDia = d.mantenimientoDelDia;
         respaldoLimpiezaDelDia = d.limpiezaDelDia;
 
-        var reloj = FindAnyObjectByType<ClockManager>();
+        var reloj = Reloj;
         respaldoHoraReloj = reloj != null ? reloj.horaActual : d.horaActual;
 
         activo = true;
@@ -132,7 +145,7 @@ public class EstadisticasDePrueba : MonoBehaviour
         d.limpiezaDelDia = limpieza;
 
         d.horaActual = hora;
-        var reloj = FindAnyObjectByType<ClockManager>();
+        var reloj = Reloj;
         if (reloj != null) reloj.horaActual = hora;
 
         if (d.diaActual != dia)
@@ -164,7 +177,7 @@ public class EstadisticasDePrueba : MonoBehaviour
         d.mantenimientoDelDia = respaldoMantenimientoDelDia;
         d.limpiezaDelDia = respaldoLimpiezaDelDia;
 
-        var reloj = FindAnyObjectByType<ClockManager>();
+        var reloj = Reloj;
         if (reloj != null) reloj.horaActual = respaldoHoraReloj;
 
         d.OnDataChanged?.Invoke();

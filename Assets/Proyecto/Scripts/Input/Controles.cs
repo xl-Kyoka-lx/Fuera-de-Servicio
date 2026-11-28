@@ -3,12 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Guarda las teclas que el jugador eligió en la pantalla de controles y las aplica
-/// a cualquier copia de AscensorControls (el asset que usan los scripts o el que se crea por código).
-/// También traduce {teclaAcelerar}, {teclaFrenar}, {teclaTimbre}, {teclaPausa} y {teclaContinuar}
-/// en los textos al nombre de la tecla actual.
-/// </summary>
 public static class Controles
 {
     private const string Clave = "ControlesTeclas";
@@ -20,7 +14,6 @@ public static class Controles
     public const string Pausa = "Pausa";
     public const string Continuar = "Avanzar texto";
 
-    // Token del texto -> acción
     private static readonly Dictionary<string, string> tokens = new Dictionary<string, string>
     {
         { "{teclaAcelerar}", Acelerar },
@@ -36,12 +29,10 @@ public static class Controles
 
     private static AscensorControls propios;
 
-    /// <summary>Copia propia de los controles, con las teclas del jugador ya aplicadas.</summary>
     public static InputActionAsset Asset
     {
         get
         {
-            // El proyecto no recarga el dominio al entrar en Play: el asset de una prueba anterior puede estar destruido
             if (propios == null || propios.asset == null)
             {
                 propios = new AscensorControls();
@@ -53,7 +44,6 @@ public static class Controles
 
     public static InputAction Accion(string nombre) => Asset.FindActionMap(Mapa)?.FindAction(nombre);
 
-    /// <summary>Pone las teclas guardadas en este asset. Llamar antes de usar sus acciones.</summary>
     public static void Aplicar(InputActionAsset asset)
     {
         if (asset == null) return;
@@ -88,7 +78,6 @@ public static class Controles
         OnCambiaron?.Invoke();
     }
 
-    /// <summary>Índice del primer binding de teclado de la acción (no compuesto).</summary>
     public static int IndiceBinding(InputAction accion)
     {
         if (accion == null) return -1;
@@ -101,11 +90,6 @@ public static class Controles
         return -1;
     }
 
-    /// <summary>
-    /// Nombre de la tecla de una acción, en mayúsculas (ej: "ESPACIO").
-    /// Primero busca el código de la tecla (space, enter, leftShift...) en 'nombres'.
-    /// Si no está ahí (letras, números, Ñ...), usa el nombre que da el teclado del computador.
-    /// </summary>
     public static string Tecla(string nombreAccion)
     {
         var accion = Accion(nombreAccion);
@@ -132,9 +116,6 @@ public static class Controles
         return texto;
     }
 
-    // NOMBRES DE LAS TECLAS EN PANTALLA
-    // Izquierda: código de la tecla en Unity (no cambiar). Derecha: lo que se muestra en el juego (cámbialo a gusto).
-    // Para ver el código de una tecla: Window > Analysis > Input Debugger, o la lista de Keyboard en la doc del Input System.
     private static readonly Dictionary<string, string> nombres = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         { "space", "ESPACIO" },

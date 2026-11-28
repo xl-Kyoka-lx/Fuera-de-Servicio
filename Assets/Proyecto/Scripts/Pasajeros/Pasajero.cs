@@ -59,14 +59,12 @@ public class Pasajero : MonoBehaviour
     [NonSerialized] public PasajeroBondadosoData datosBondadoso;
     public bool EsBondadoso => datosBondadoso != null && !string.IsNullOrEmpty(datosBondadoso.id);
 
-    // Bondadoso que se equivocó de dirección y vuelve a hacer fila para devolverse (ej: Luis)
     [NonSerialized] public PasajeroBondadosoData datosRegreso;
     public bool EsRegreso => datosRegreso != null;
 
     [HideInInspector] public bool viajaGratis = false;
     private bool yaSePreguntoSiTienePlata = false;
 
-    // Pagó al subir en la cabina de abajo (cuando esa cabina toca el timbre): al llegar ya no paga
     private bool pagoPorAdelantado = false;
     public bool PagoPorAdelantado => pagoPorAdelantado;
 

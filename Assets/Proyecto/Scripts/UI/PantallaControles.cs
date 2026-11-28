@@ -31,7 +31,6 @@ public class PantallaControles : MonoBehaviour
     [Tooltip("Tamaño mínimo al que se achica el texto de la tecla para caber en su cuadro")]
     public float tamanoMinimo = 18f;
 
-    // Nombre del objeto de la fila -> acción
     private static readonly Dictionary<string, string> porNombre = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         { "Acelerar", Controles.Acelerar },
@@ -45,7 +44,6 @@ public class PantallaControles : MonoBehaviour
     private Fila filaEsperando;
     private Color colorOriginal;
 
-    /// <summary>True mientras se espera una tecla (para que otros menús no reaccionen a Esc, por ejemplo).</summary>
     public static bool Esperando { get; private set; }
 
     private void Awake()
@@ -106,10 +104,6 @@ public class PantallaControles : MonoBehaviour
             Debug.LogWarning("[Controles] No encontré filas (Acelerar, Frenar, Timbre, Pausa, Continuar) dentro de " + name);
     }
 
-    /// <summary>
-    /// Nombres como "ESPACIO" o "SHIFT IZQ." no caben en cuadros chicos: sin esto se parten letra por letra.
-    /// Se dejan en una sola línea y se achican solos para caber (nunca más grandes que la fuente original).
-    /// </summary>
     private void AjustarTexto(TextMeshProUGUI t)
     {
         if (t == null) return;
@@ -177,7 +171,6 @@ public class PantallaControles : MonoBehaviour
             .Start();
     }
 
-    /// <summary>Si otra acción ya usaba la tecla nueva, le da la tecla que tenía esta.</summary>
     private static void IntercambiarSiSeRepite(InputAction accion, int indice, string rutaAnterior)
     {
         string nueva = accion.bindings[indice].effectivePath;

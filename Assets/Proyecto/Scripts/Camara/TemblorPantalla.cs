@@ -17,7 +17,6 @@ public class TemblorPantalla : MonoBehaviour
 
     public static void Temblar(float duracion = 0.4f, float intensidad = 1f)
     {
-        // Barra "Sacudida de cámara" de Opciones: 0 = sin temblor
         intensidad *= Configuracion.IntensidadSacudida;
         if (intensidad <= 0f) return;
 

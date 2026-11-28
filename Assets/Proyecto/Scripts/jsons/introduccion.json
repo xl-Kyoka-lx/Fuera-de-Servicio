@@ -59,6 +59,8 @@
       "lineas": [
         { "hablante": "Tú", "texto": "Los pasajeros suben solos mientras la puerta está abierta, y pagan al bajar. Si el ascensor está limpio y bien cuidado, pagan mejor.", "imagen": "" },
         { "hablante": "Tú", "texto": "Y de vez en cuando se sube algún vecino que se queda a conversar y deja una propina para la mantención.", "imagen": "" },
+        { "hablante": "Tú", "texto": "Otras veces alguien no tiene para el pasaje y pregunta si puede subir gratis.", "imagen": "" },
+        { "hablante": "Tú", "texto": "Si lo ayudo, la gente le toma cariño al ascensor. Si lo dejo abajo, se corre la voz y baja la popularidad.", "imagen": "" },
         { "hablante": "Tú", "texto": "Voy a esperar a que suba el próximo pasajero antes de avisar con {teclaTimbre}.", "imagen": "" }
       ]
     },
@@ -89,7 +91,7 @@
       "id": "tutorial_propina",
       "lineas": [
         { "hablante": "Tú", "texto": "Eso fue amable de su parte. Hay vecinos así: conversan y dejan plata extra.", "imagen": "" },
-        { "hablante": "Tú", "texto": "Esa propina ayuda a pagar la cuota del día y los repuestos de la tienda.", "imagen": "" }
+        { "hablante": "Tú", "texto": "Esa propina ayuda a mantener el ascensor y a comprar repuestos en la tienda.", "imagen": "" }
       ]
     },
     {
@@ -104,7 +106,10 @@
       "id": "tutorial_fin",
       "lineas": [
         { "hablante": "Nota de papá", "texto": "Eso es todo lo que sé. Lo demás lo vas a aprender en el camino, como yo.", "imagen": "" },
-        { "hablante": "Nota de papá", "texto": "Durante el día vas a atender pasajeros y arreglar lo que falle. Al terminar hay que pagar la cuota, y con lo que sobre puedes comprar repuestos en la tienda.", "imagen": "" },
+        { "hablante": "Nota de papá", "texto": "Durante el día vas a atender pasajeros y arreglar lo que falle.", "imagen": "" },
+        { "hablante": "Nota de papá", "texto": "Cuando cierres el ascensor, puedes ir a la tienda de aquí cerca a comprar repuestos y otras cosas. También puedes aprovechar de limpiar la cabina.", "imagen": "" },
+        { "hablante": "Nota de papá", "texto": "No te voy a mentir: el ascensor no da mucho dinero. Pero con la ayuda de la gente y de la municipalidad, se puede mantener.", "imagen": "" },
+        { "hablante": "Nota de papá", "texto": "Lo único que te pido es que no dejes que el ascensor quede fuera de servicio.", "imagen": "" },
         { "hablante": "Tú", "texto": "Gracias, papá. Ahora sí, a seguir con el día.", "imagen": "" }
       ]
     }

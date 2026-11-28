@@ -69,9 +69,16 @@ public class DecisionesManager : MonoBehaviour
         string hablante = UnityEngine.Random.value < 0.5f ? "Desconocido" : "Desconocida";
         string texto = textosSinPlata[UnityEngine.Random.Range(0, textosSinPlata.Length)];
 
-        DecisionUI.Mostrar(hablante, texto,
+        var opciones = new[]
+        {
             new DecisionUI.Opcion("Dejar subir gratis", () => Responder(true, alResponder)),
-            new DecisionUI.Opcion("No dejar subir", () => Responder(false, alResponder)));
+            new DecisionUI.Opcion("No dejar subir", () => Responder(false, alResponder)),
+        };
+
+        if (DialogoManager.Instance != null && DialogoManager.Instance.panelDialogo != null)
+            DialogoManager.Instance.MostrarPregunta(hablante, texto, opciones);
+        else
+            DecisionUI.Mostrar(hablante, texto, opciones);
     }
 
     private void Responder(bool dejarSubir, Action<bool> alResponder)

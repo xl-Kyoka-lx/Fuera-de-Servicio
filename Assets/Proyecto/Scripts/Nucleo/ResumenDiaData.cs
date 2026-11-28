@@ -12,6 +12,13 @@ public class ResumenDiaData : ScriptableObject
     public int eventosOcurridos;
     public int pasajerosTotalesTransportados;
 
+    [Header("=== EVENTOS CAUSADOS POR LA GENTE ===")]
+    [Tooltip("Basura + polea trabada de hoy")]
+    public int eventosDeLaGente;
+    public int poleasTrabadas;
+    [Tooltip("Eventos de la gente del día anterior, para saber si ensucian más que antes")]
+    public int eventosDeLaGenteAyer;
+
     [Header("=== SNAPSHOT DEL FINAL ===")]
     public int dineroFinDia;
 
@@ -28,6 +35,10 @@ public class ResumenDiaData : ScriptableObject
         eventosOcurridos = 0;
         pasajerosTotalesTransportados = 0;
 
+        eventosDeLaGenteAyer = eventosDeLaGente;
+        eventosDeLaGente = 0;
+        poleasTrabadas = 0;
+
         dineroFinDia = dineroActual;
 
         Debug.Log($"📊 Resumen del día iniciado. Dinero inicial: ${dineroInicioDia}");
@@ -41,6 +52,11 @@ public class ResumenDiaData : ScriptableObject
     }
 
     public void RegistrarEvento() { eventosOcurridos++; }
+    public void RegistrarEventoDeLaGente(bool esPolea)
+    {
+        eventosDeLaGente++;
+        if (esPolea) poleasTrabadas++;
+    }
     public void RegistrarPasajeroTransportado() { pasajerosTotalesTransportados++; }
 
     public void Resetear()
@@ -51,6 +67,10 @@ public class ResumenDiaData : ScriptableObject
 
         eventosOcurridos = 0;
         pasajerosTotalesTransportados = 0;
+
+        eventosDeLaGente = 0;
+        poleasTrabadas = 0;
+        eventosDeLaGenteAyer = 0;
 
         dineroFinDia = 0;
 

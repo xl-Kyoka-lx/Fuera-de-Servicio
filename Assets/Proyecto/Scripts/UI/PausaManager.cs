@@ -18,10 +18,8 @@ public class PausaManager : MonoBehaviour
     [Tooltip("Orden del canvas del panel de pausa: tiene que ser mayor que cualquier otro canvas del juego (eventos, decisiones, indicadores, derrota...)")]
     public int ordenCanvasPausa = 5000;
 
-    /// <summary>Delta de tiempo real que vale 0 mientras el menú de pausa está abierto. Usar en vez de Time.unscaledDeltaTime en cosas del juego.</summary>
     public static float Dt => juegoPausado ? 0f : Time.unscaledDeltaTime;
 
-    /// <summary>Como WaitForSecondsRealtime, pero no descuenta el tiempo que el juego estuvo en pausa.</summary>
     public static IEnumerator Esperar(float segundos)
     {
         float t = 0f;
@@ -39,8 +37,6 @@ public class PausaManager : MonoBehaviour
     {
         if (panelOpcionesPausa == null) return;
 
-        // Canvas raíz propio para la pausa (más confiable que un canvas anidado):
-        // copia el escalado del canvas original para que el panel se vea igual
         var original = panelOpcionesPausa.GetComponentInParent<Canvas>(true);
         original = original != null ? original.rootCanvas : null;
 
@@ -62,7 +58,6 @@ public class PausaManager : MonoBehaviour
         }
         canvasPausa.AddComponent<UnityEngine.UI.GraphicRaycaster>();
 
-        // Primero la capa oscura (atrás), después el panel (adelante)
         bloqueo = new GameObject("BloqueoPausa", typeof(RectTransform));
         bloqueo.transform.SetParent(canvasPausa.transform, false);
         var rt = (RectTransform)bloqueo.transform;
@@ -71,7 +66,7 @@ public class PausaManager : MonoBehaviour
         rt.offsetMin = rt.offsetMax = Vector2.zero;
         var img = bloqueo.AddComponent<UnityEngine.UI.Image>();
         img.color = new Color(0f, 0f, 0f, 0.5f);
-        img.raycastTarget = true; // se come los clics para que no lleguen al juego
+        img.raycastTarget = true;
 
         panelOpcionesPausa.transform.SetParent(canvasPausa.transform, false);
 
@@ -89,7 +84,6 @@ public class PausaManager : MonoBehaviour
 
     private void OnEnable()
     {
-        // Copia propia de los controles: así la tecla de pausa sigue andando aunque se apague el resto
         accionPausa = Controles.Accion(Controles.Pausa);
         accionPausa?.Enable();
     }
@@ -100,7 +94,6 @@ public class PausaManager : MonoBehaviour
             ? accionPausa.WasPressedThisFrame()
             : Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
-        // No abrir la pausa encima de la pantalla de derrota
         if (pulsada && !juegoPausado && PantallaFueraDeServicio.Mostrando) pulsada = false;
 
         if (pulsada)
@@ -146,6 +139,20 @@ public class PausaManager : MonoBehaviour
     {
         PausaJuego.Limpiar();
         juegoPausado = false;
+        if (inputActionsAsset != null) inputActionsAsset.FindActionMap("Ascensor")?.Enable();
         SceneManager.LoadScene("Menu inicio");
+    }
+
+    public void SalirDelJuego()
+    {
+        PausaJuego.Limpiar();
+        juegoPausado = false;
+        PlayerPrefs.Save();
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }

@@ -63,7 +63,11 @@ public class ResumenNocheTrigger : MonoBehaviour
         DialogoManager.Instance.OnDialogoTerminado -= AlTerminarResumen;
 
         if (GameManager.Instance != null)
-            DialogoManager.Instance.MostrarDialogoDirecto("cartas_noche", Economia.LineasDeLaNoche(GameManager.Instance.GameData));
+        {
+            var lineas = Economia.LineasDeLaNoche(GameManager.Instance.GameData);
+            lineas.AddRange(ComentariosNoche.Lineas(GameManager.Instance.GameData, GameManager.Instance.ResumenDia));
+            DialogoManager.Instance.MostrarDialogoDirecto("cartas_noche", lineas);
+        }
     }
 
     private void OnDestroy()

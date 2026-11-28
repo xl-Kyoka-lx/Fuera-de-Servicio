@@ -15,7 +15,6 @@ public static class Configuracion
     public const string NombreSliderMusica = "Volumen_Musica";
     public const string NombreSliderSacudida = "Intensidad_Sacudida";
     public const string NombreSliderBrillo = "Brillo";
-    // Pantalla: flechas (izquierda = sin número, derecha = "(1)") y el texto que muestra lo elegido
     public const string NombreFlechaResolucion = "Cambio de resolucion";
     public const string NombreTextoResolucion = "Resolucionx";
     public const string NombreFlechaPantalla = "Cambio de pantalla";
@@ -37,10 +36,9 @@ public static class Configuracion
     private const string ClaveResolucion = "Config_Resolucion";
     private const string ClaveModoPantalla = "Config_ModoPantalla";
 
-    // La resolución solo se usa en modo Ventana; los otros dos modos usan la del monitor
     public static readonly Vector2Int[] Resoluciones = { new Vector2Int(854, 480), new Vector2Int(1280, 720), new Vector2Int(1920, 1080) };
     public static readonly string[] NombresModoPantalla = { "Ventana", "Ventana completa", "Pant. Completa" };
-    private static readonly FullScreenMode[] ModosPantalla = { FullScreenMode.Windowed, FullScreenMode.FullScreenWindow, FullScreenMode.ExclusiveFullScreen };
+    private static readonly FullScreenMode[] ModosPantalla = { FullScreenMode.Windowed, FullScreenMode.MaximizedWindow, FullScreenMode.ExclusiveFullScreen };
 
     public static readonly string[] NombresIndicadores = { "Desactivados", "Solo audio importante", "Todo el audio" };
 
@@ -48,19 +46,15 @@ public static class Configuracion
     public const float LetraMasRapida = 0.005f;
 
     public static float Volumen { get; private set; } = 1f;
-    // Se multiplican por el volumen de cada sonido (el general ya se aplica a todo con AudioListener)
     public static float VolumenAscensor { get; private set; } = 1f;
     public static float VolumenAmbiente { get; private set; } = 1f;
     public static float VolumenQte { get; private set; } = 1f;
     public static float VolumenMusica { get; private set; } = 1f;
-    // 0 = sin temblor, 1 = normal
     public static float IntensidadSacudida { get; private set; } = 1f;
-    // 0 = más oscuro, 0.5 = normal, 1 = más claro
     public static float Brillo { get; private set; } = 0.5f;
     public static float VelocidadTexto { get; private set; } = 0.65f;
     public static bool AudioMono { get; private set; } = false;
     public static ModoIndicadores Indicadores { get; private set; } = ModoIndicadores.Desactivados;
-    // Índices de Resoluciones y NombresModoPantalla
     public static int Resolucion { get; private set; } = 2;
     public static int ModoPantalla { get; private set; } = 2;
 
@@ -214,8 +208,6 @@ public static class Configuracion
         Guardar();
     }
 
-    // ---------- RESOLUCIÓN Y MODO DE PANTALLA ----------
-
     private static void IniciarPantalla()
     {
         if (PlayerPrefs.HasKey(ClaveModoPantalla))
@@ -226,12 +218,11 @@ public static class Configuracion
             return;
         }
 
-        // Primera vez: no se toca nada, solo se muestra lo que Unity ya tiene puesto
         switch (Screen.fullScreenMode)
         {
             case FullScreenMode.Windowed: ModoPantalla = 0; break;
-            case FullScreenMode.ExclusiveFullScreen: ModoPantalla = 2; break;
-            default: ModoPantalla = 1; break;
+            case FullScreenMode.MaximizedWindow: ModoPantalla = 1; break;
+            default: ModoPantalla = 2; break;
         }
         Resolucion = ResolucionMasCercana(Screen.width, Screen.height);
     }
@@ -259,7 +250,6 @@ public static class Configuracion
         }
         else
         {
-            // Ventana completa y pantalla completa ocupan todo el monitor con su resolución
             int ancho = Display.main.systemWidth;
             int alto = Display.main.systemHeight;
             if (ancho <= 0 || alto <= 0) { ancho = Screen.currentResolution.width; alto = Screen.currentResolution.height; }
@@ -320,7 +310,6 @@ public static class Configuracion
             {
                 var r = Resoluciones[Resolucion];
                 textoResolucion.text = $"{r.x}x{r.y}";
-                // Fuera de modo Ventana la resolución no se usa: se ve apagada
                 var c = colorResolucion;
                 if (ModoPantalla != 0) c.a *= 0.4f;
                 textoResolucion.color = c;

@@ -30,7 +30,6 @@ public class SonidoAscensor : MonoBehaviour
 
     private AudioSource fuenteAscensor;
 
-    // Volumen del Inspector por el de la barra "Volumen Ascensor" de Opciones
     private float VolMotor => volumenMotor * Configuracion.VolumenAscensor;
     private float VolAscensor => volumen * Configuracion.VolumenAscensor;
     private AudioSource fuenteMotor;

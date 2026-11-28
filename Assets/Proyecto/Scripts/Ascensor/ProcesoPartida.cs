@@ -11,9 +11,7 @@ public class ProcesoPartida : MonoBehaviour
         Cargando,
         EsperandoCabinaAbajo,
         Lista,
-        // La cabina de abajo cobró y está cerrando sus puertas (todavía no toca el timbre)
         AbajoCerrando,
-        // La cabina de abajo tocó el timbre por su cuenta: el jugador decide cuándo partir
         AbajoLlamo
     }
 
@@ -230,10 +228,6 @@ public class ProcesoPartida : MonoBehaviour
         senalRestante = UnityEngine.Random.Range(senalDespuesMin, senalDespuesMax);
     }
 
-    /// <summary>
-    /// Para pruebas: hace que la cabina de abajo toque el timbre ahora mismo,
-    /// sin probabilidad y aunque no haya pasajeros abajo. Devuelve el motivo si no se pudo.
-    /// </summary>
     public string ForzarSenalDeAbajo()
     {
         if (ascensorManager == null) return "no hay AscensorManager";
@@ -277,7 +271,6 @@ public class ProcesoPartida : MonoBehaviour
         var cabina = ascensorManager.ascensores[abajo];
         if (!senalForzada && cabina.pasajerosDentro.Count < Mathf.Max(0, pasajerosMinimosParaSenal))
         {
-            // Todavía no sube nadie abajo: se vuelve a revisar en un rato
             senalRestante = 2f;
             return;
         }
@@ -368,7 +361,6 @@ public class ProcesoPartida : MonoBehaviour
         if (ascensorManager == null) return false;
         if (fase == Fase.Cargando) return false;
 
-        // Cuando avisa la cabina de abajo, solo se cierra la de abajo: arriba se puede seguir cargando
         if (fase == Fase.AbajoCerrando || fase == Fase.AbajoLlamo)
             return ascensorIndex != IndiceCabinaArriba();
 

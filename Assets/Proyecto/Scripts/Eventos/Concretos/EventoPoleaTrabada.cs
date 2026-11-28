@@ -3,6 +3,12 @@ using UnityEngine.InputSystem;
 
 public class EventoPoleaTrabada : EventoBase
 {
+    protected override bool CausadoPorLaGente => true;
+
+    [Header("Indicadores de sonido (accesibilidad)")]
+    public string indicadorTrabada = "*chirrido de la polea, el ascensor frena de golpe*";
+    public string indicadorLiberada = "*la polea vuelve a girar*";
+
     [Header("Mensajes (salen en la TV)")]
     public string mensajeInicial = "¡La polea se trabó!";
     public string mensajeInstruccion = "Presiona {teclaAcelerar} al ritmo del brillo";
@@ -85,7 +91,10 @@ public class EventoPoleaTrabada : EventoBase
         Debug.Log("EventoPoleaTrabada iniciado");
 
         if (GameManager.Instance != null && GameManager.Instance.GameData.ascensorEnMovimiento)
+        {
             Sonidos.ReproducirQte(b => b.ascensorDetenido);
+            IndicadoresSonido.Mostrar(indicadorTrabada, IndicadoresSonido.Lado.Frente, true);
+        }
 
         if (PanelMensajesMonitor.Instance != null)
             PanelMensajesMonitor.Instance.MostrarMensajeInmediato(mensajeInicial, colorMensaje);
@@ -198,6 +207,7 @@ public class EventoPoleaTrabada : EventoBase
             GameManager.Instance.ModificarPolea(bonoSiResuelve);
 
         Sonidos.ReproducirQte(b => b.poleaDestrabada);
+        IndicadoresSonido.Mostrar(indicadorLiberada, IndicadoresSonido.Lado.Frente, true, 2f);
 
         if (PanelMensajesMonitor.Instance != null)
             PanelMensajesMonitor.Instance.MostrarMensaje("¡Polea liberada!", Color.green, 2f);

@@ -3829,7 +3829,7 @@ GameObject:
   - component: {fileID: 778395465}
   - component: {fileID: 778395464}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Continuar?
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

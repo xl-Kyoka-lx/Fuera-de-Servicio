@@ -487,6 +487,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cda7c4b55f7b3d48a2f6a2cbda258b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AmbienteAves
+  duracionRelativa: 0.8
+  fundidoCorte: 0.5
   rangoTono: {x: 0.92, y: 1.08}
   corteLejano: 2500
   repartoEstereo: 0.8
@@ -4087,6 +4089,7 @@ MonoBehaviour:
   titulo: "El ascensor se averi\xF3"
   mensaje: "El mantenimiento lleg\xF3 a 0 y el ascensor ya no arranca."
   textoBoton: "Volver al men\xFA"
+  fraseFinal: "No, no, no... pap\xE1, se cort\xF3... No pude sostenerlo, ya no podr\xE9 seguir... Pap\xE1, perd\xF3n, perd\xF3n, perd\xF3n."
   escenaMenu: Menu inicio
   retraso: 1.5
   ordenCanvas: 200
@@ -7635,52 +7638,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 803698004}
   m_CullTransparentMesh: 1
---- !u!1 &805629241
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 805629242}
-  - component: {fileID: 805629243}
-  m_Layer: 0
-  m_Name: IntroTrigger
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &805629242
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805629241}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &805629243
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805629241}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7716778d9aab0aa44967ec32c90c4e32, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IntroTrigger
-  idDialogo: introduccion
-  retrasoAntesDeEmpezar: 0.5
 --- !u!1 &820195364
 GameObject:
   m_ObjectHideFlags: 0
@@ -8769,7 +8726,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1590695593}
         m_TargetAssemblyTypeName: PausaManager, Assembly-CSharp
-        m_MethodName: VolverAlMenuPrincipal
+        m_MethodName: SalirDelJuego
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -13611,6 +13568,13 @@ MonoBehaviour:
   actionMapName: Gameplay
   actionName: Avanzar texto
   gameDataFallback: {fileID: 11400000, guid: 0ef9326353151db438ba47a4365191bb, type: 2}
+  posicionBotones: {x: 0, y: -125}
+  tamanoBoton: {x: 200, y: 32}
+  separacionBotones: 40
+  colorBoton: {r: 0, g: 1, b: 0.81, a: 1}
+  colorTextoBoton: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+  tamanoTextoBoton: 24
+  spriteBoton: {fileID: 0}
 --- !u!4 &1443386814
 Transform:
   m_ObjectHideFlags: 0
@@ -13812,6 +13776,7 @@ MonoBehaviour:
   popularidadAceptable: 3
   popularidadBrusco: 8
   "da\xF1oFallo": 10
+  indicadorFrenadoBrusco: '*golpe seco del ascensor al frenar*'
   temblarEnFrenadoBrusco: 1
   duracionTemblor: 0.5
   intensidadTemblor: 1
@@ -14353,8 +14318,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -762.6075, y: -894.22437}
-  m_SizeDelta: {x: 259.1722, y: 115.5033}
+  m_AnchoredPosition: {x: -625.817, y: -894.22437}
+  m_SizeDelta: {x: 532.7533, y: 115.5033}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1583416908
 MonoBehaviour:
@@ -14402,7 +14367,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1590695593}
         m_TargetAssemblyTypeName: PausaManager, Assembly-CSharp
-        m_MethodName: Reanudar
+        m_MethodName: VolverAlMenuPrincipal
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -14432,7 +14397,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Volver
+  m_text: 'Menu principal
 
 '
   m_isRightToLeft: 0
@@ -15966,10 +15931,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1164373270}
+  - {fileID: 288974261}
   - {fileID: 1914007447}
   - {fileID: 1049016272}
   - {fileID: 749136825}
-  - {fileID: 288974261}
   - {fileID: 252408959}
   - {fileID: 1402869931}
   - {fileID: 1236741193}
@@ -18995,7 +18960,6 @@ SceneRoots:
   - {fileID: 763992288}
   - {fileID: 478069409}
   - {fileID: 1658957766}
-  - {fileID: 805629242}
   - {fileID: 2124002912}
   - {fileID: 1660451678}
   - {fileID: 1076300856}

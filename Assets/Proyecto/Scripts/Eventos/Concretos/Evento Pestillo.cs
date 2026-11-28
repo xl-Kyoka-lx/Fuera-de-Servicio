@@ -4,6 +4,10 @@ using UnityEngine.InputSystem;
 
 public class EventoPestillo : EventoBase
 {
+    [Header("Indicadores de sonido (accesibilidad)")]
+    public string indicadorAcierto = "*clack: el pestillo calza*";
+    public string indicadorFallo = "*clack-clack: el pestillo rebota*";
+
     [Header("Mensajes (salen en la TV)")]
     public string mensajeInicial = "¡El pestillo de la puerta se trabó!";
     public string mensajeInstruccion = "Presiona {teclaAcelerar} cuando el anillo llegue al círculo";
@@ -298,12 +302,14 @@ public class EventoPestillo : EventoBase
             if (Mathf.Abs(diferencia) <= ventanaAcierto)
             {
                 Sonidos.ReproducirQte(b => b.pestilloAcierto);
+                IndicadoresSonido.Mostrar(indicadorAcierto, IndicadoresSonido.Lado.Frente, true, 1.5f);
                 ResolverCiclo(true);
                 return;
             }
             else if (diferencia < -ventanaAcierto && diferencia >= -ventanaFallo)
             {
                 Sonidos.ReproducirQte(b => b.pestilloFallo);
+                IndicadoresSonido.Mostrar(indicadorFallo, IndicadoresSonido.Lado.Frente, true, 1.5f);
                 ResolverCiclo(false);
                 return;
             }

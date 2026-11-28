@@ -124,6 +124,8 @@ public class GameData : ScriptableObject
 
     [Tooltip("Pasajeros bondadosos de 'unaSolaVez' que ya aparecieron en esta partida")]
     public List<string> bondadososVistos = new List<string>();
+    [Tooltip("Diálogos de pasajeros vistos en la partida (id#número). Para las estadísticas finales")]
+    public List<string> dialogosPasajerosVistos = new List<string>();
 
     public System.Action OnDataChanged;
 
@@ -170,6 +172,7 @@ public class GameData : ScriptableObject
 
         estadoTienda = new EstadoTienda();
         bondadososVistos = new List<string>();
+        dialogosPasajerosVistos = new List<string>();
 
         OnDataChanged?.Invoke();
     }

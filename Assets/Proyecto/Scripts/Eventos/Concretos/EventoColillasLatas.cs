@@ -5,6 +5,12 @@ using UnityEngine.InputSystem;
 
 public class EventoColillasLatas : EventoBase
 {
+    protected override bool CausadoPorLaGente => true;
+
+    [Header("Indicadores de sonido (accesibilidad)")]
+    public string indicadorRecoger = "*recoges basura*";
+    public string indicadorTerminar = "*la basura cae en la bolsa*";
+
     [Header("Mensajes (salen en la TV)")]
     public string mensajeInicial = "¡Hay basura en la cabina!";
     public string mensajeInstruccion = "Haz clic en cada círculo cuando el anillo lo alcance";
@@ -393,8 +399,10 @@ public class EventoColillasLatas : EventoBase
 
         if (acierto)
         {
-            if (resueltos >= numeroCirculos) Sonidos.ReproducirQte(b => b.basura);
+            bool ultimo = resueltos >= numeroCirculos;
+            if (ultimo) Sonidos.ReproducirQte(b => b.basura);
             else Sonidos.ReproducirQte(b => b.agarrarBasura);
+            IndicadoresSonido.Mostrar(ultimo ? indicadorTerminar : indicadorRecoger, IndicadoresSonido.Lado.Frente, true, 1.2f);
         }
 
         ActualizarTextoProgreso();

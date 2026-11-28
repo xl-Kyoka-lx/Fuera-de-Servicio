@@ -17,7 +17,6 @@ public class MusicaMenu : MonoBehaviour
 
     private void Awake()
     {
-        // Si ya se perdió en esta sesión, en el menú suena la música final en lugar de esta
         if (MusicaFinal.PerdioEnEstaSesion)
         {
             GetComponent<AudioSource>().Stop();
@@ -45,7 +44,6 @@ public class MusicaMenu : MonoBehaviour
 
     private void Update()
     {
-        // Volumen del Inspector por el de la barra "Volumen Musica" de Opciones (se nota al moverla)
         if (!desvaneciendo && fuente != null)
             fuente.volume = volumenBase * Configuracion.VolumenMusica;
     }

@@ -39,6 +39,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 918707b0c0899d9429772251c0a6ee39, type: 3}
   - {fileID: 8300000, guid: faa8a405fc6f7ac4a8ebcbe4b5b935a1, type: 3}
   volumenGente: 0.6
-  segundosSinPasajeros: 5
+  intervaloGenteMin: 50
+  intervaloGenteMax: 70
+  segundosInactivoParaGente: 10
   popularidadFeliz: 80
   popularidadEnojada: 40

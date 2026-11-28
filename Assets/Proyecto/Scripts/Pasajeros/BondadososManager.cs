@@ -30,6 +30,8 @@ public class PasajeroBondadosoData
     [Tooltip("Formato del JSON: lista de diálogos. El primero es el de la primera vez; los demás salen al azar después")]
     public List<LineasDialogo> variantesDialogo;
 
+    [NonSerialized] public int indiceDialogo;
+
     public PasajeroBondadosoData Copia() => (PasajeroBondadosoData)MemberwiseClone();
 }
 
@@ -45,6 +47,8 @@ public class VarianteBondadoso
     public List<string> dialogos;
     public int dineroExtra;
     public float limpiezaExtra;
+
+    [NonSerialized] public int indiceDialogo;
 }
 
 [Serializable]
@@ -84,7 +88,6 @@ public class BondadososManager : MonoBehaviour
     public string dialogoRaroHablante = "Pasajero";
     [TextArea] public string dialogoRaroTexto = "Sabes... si viste esto, habrías podido ganar el token pirata.";
 
-    // Para pruebas: el próximo pasajero que suba dice el diálogo raro sí o sí
     public static bool ForzarDialogoRaro;
 
     public event Action OnCamilaAsignada;
@@ -131,10 +134,17 @@ public class BondadososManager : MonoBehaviour
         {
             var wrapper = JsonUtility.FromJson<PasajerosBondadososWrapper>(ConvertirVariantes(archivoJson.text));
 
+            TodosLosDialogos.Clear();
             foreach (var d in wrapper.pasajerosBondadosos)
             {
                 AplicarVariantesDialogo(d);
+                NumerarDialogos(d);
+            }
 
+            if (!string.IsNullOrEmpty(dialogoRaroTexto)) TodosLosDialogos.Add("dialogo_raro#0");
+
+            foreach (var d in wrapper.pasajerosBondadosos)
+            {
                 if (d.id == idCamila) camila = d;
 
                 if (!d.soloTutorial && TieneDialogoFueraDelTutorial(d))
@@ -147,6 +157,53 @@ public class BondadososManager : MonoBehaviour
         {
             Debug.LogError($"BondadososManager: error al leer el JSON: {e.Message}");
         }
+    }
+
+    public static int TotalDialogos => TodosLosDialogos.Count;
+
+    private static readonly List<string> TodosLosDialogos = new List<string>();
+
+    public static List<string> DialogosQueFaltan()
+    {
+        var data = GameManager.Instance != null ? GameManager.Instance.GameData : null;
+        var vistos = data != null ? data.dialogosPasajerosVistos : null;
+        return TodosLosDialogos.FindAll(c => vistos == null || !vistos.Contains(c));
+    }
+
+    public static int DialogosEncontrados
+    {
+        get
+        {
+            var data = GameManager.Instance != null ? GameManager.Instance.GameData : null;
+            return TotalDialogos - DialogosQueFaltan().Count;
+        }
+    }
+
+    private static void NumerarDialogos(PasajeroBondadosoData d)
+    {
+        d.indiceDialogo = 0;
+        if (d.dialogos != null && d.dialogos.Count > 0) TodosLosDialogos.Add(d.id + "#0");
+
+        if (d.variantes != null)
+        {
+            for (int i = 0; i < d.variantes.Count; i++)
+            {
+                var v = d.variantes[i];
+                if (v == null || v.dialogos == null || v.dialogos.Count == 0) continue;
+                v.indiceDialogo = i + 1;
+                TodosLosDialogos.Add(d.id + "#" + v.indiceDialogo);
+            }
+        }
+    }
+
+    private static void MarcarDialogoVisto(PasajeroBondadosoData d)
+    {
+        if (GameManager.Instance == null || d == null) return;
+        var data = GameManager.Instance.GameData;
+        if (data.dialogosPasajerosVistos == null) data.dialogosPasajerosVistos = new List<string>();
+
+        string clave = d.id + "#" + d.indiceDialogo;
+        if (!data.dialogosPasajerosVistos.Contains(clave)) data.dialogosPasajerosVistos.Add(clave);
     }
 
     private void Update()
@@ -177,7 +234,6 @@ public class BondadososManager : MonoBehaviour
         var elegido = ElegirAleatorio(p);
         if (elegido == null)
         {
-            // Si queda alguno pero no le sirve este pasajero (ej: Luis y alguien que baja), se espera al siguiente
             if (pool.Count == 0) pendienteAleatorio = false;
             return;
         }
@@ -185,6 +241,7 @@ public class BondadososManager : MonoBehaviour
 
         var aparicion = PrepararAparicion(elegido);
         MarcarVisto(elegido);
+        MarcarDialogoVisto(aparicion);
 
         p.MarcarBondadoso(aparicion);
         apariciones++;
@@ -202,12 +259,14 @@ public class BondadososManager : MonoBehaviour
         if (!sale) return false;
 
         ForzarDialogoRaro = false;
-        p.MarcarBondadoso(new PasajeroBondadosoData
+        var raro = new PasajeroBondadosoData
         {
             id = "dialogo_raro",
             nombre = dialogoRaroHablante,
             dialogos = new List<string> { dialogoRaroTexto },
-        });
+        };
+        p.MarcarBondadoso(raro);
+        MarcarDialogoVisto(raro);
 
         Debug.Log("Bondadosos: ¡salió el diálogo raro del token pirata!");
         return true;
@@ -239,10 +298,6 @@ public class BondadososManager : MonoBehaviour
         return p.rol == RolPasajero.SubeEnInicio;
     }
 
-    /// <summary>
-    /// La primera vez en la partida se usa tal cual. Las siguientes, si tiene variantes,
-    /// se usa una al azar (sin 'vuelve' ni 'soloSubiendo', que son de la primera vez).
-    /// </summary>
     private static bool TieneDialogoFueraDelTutorial(PasajeroBondadosoData d)
     {
         if (!d.primerDialogoSoloTutorial) return true;
@@ -260,6 +315,7 @@ public class BondadososManager : MonoBehaviour
         var v = validas[UnityEngine.Random.Range(0, validas.Count)];
         var copia = d.Copia();
         copia.dialogos = v.dialogos;
+        copia.indiceDialogo = v.indiceDialogo;
         copia.dineroExtra = v.dineroExtra;
         copia.limpiezaExtra = v.limpiezaExtra;
         copia.vuelve = false;
@@ -315,9 +371,9 @@ public class BondadososManager : MonoBehaviour
     {
         camilaPendiente = false;
         CamilaEnViaje = true;
-        // Ya salió hoy en el tutorial: que no vuelva a aparecer el mismo día
         pool.RemoveAll(d => d.id == idCamila);
         p.MarcarBondadoso(camila);
+        MarcarDialogoVisto(camila);
         OnCamilaAsignada?.Invoke();
     }
 
@@ -410,10 +466,6 @@ public class BondadososManager : MonoBehaviour
         return GameManager.Instance != null && GameManager.Instance.GameData.eventoOcurriendo;
     }
 
-    /// <summary>
-    /// Pasa "variantesDialogo" a 'dialogos' (la primera) y 'variantes' (el resto).
-    /// Las variantes conservan la propina; la limpieza extra es solo de la primera vez.
-    /// </summary>
     private static void AplicarVariantesDialogo(PasajeroBondadosoData d)
     {
         if (d.variantesDialogo == null || d.variantesDialogo.Count == 0) return;
@@ -427,11 +479,6 @@ public class BondadososManager : MonoBehaviour
             d.variantes.Add(new VarianteBondadoso { dialogos = listas[i].lineas, dineroExtra = d.dineroExtra });
     }
 
-    /// <summary>
-    /// JsonUtility no entiende listas dentro de listas. Esto cambia
-    /// "variantesDialogo": [[...], [...]]  por  "variantesDialogo": [{"lineas":[...]}, {"lineas":[...]}]
-    /// antes de leer el JSON.
-    /// </summary>
     private static string ConvertirVariantes(string json)
     {
         const string clave = "\"variantesDialogo\"";
@@ -454,7 +501,6 @@ public class BondadososManager : MonoBehaviour
             i = j;
             if (j >= json.Length || json[j] != '[') continue;
 
-            // Recorre el arreglo y envuelve cada lista de primer nivel en {"lineas": ...}
             var envueltos = new Stack<bool>();
             bool enTexto = false;
             int llaves = 0;
@@ -510,7 +556,6 @@ public class BondadososManager : MonoBehaviour
                 hablante = texto.Substring(0, idx).Trim();
                 contenido = texto.Substring(idx + 1).Trim();
 
-                // "Tu:" o "Tú:" es el protagonista
                 if (hablante.Equals("Tu", StringComparison.OrdinalIgnoreCase) ||
                     hablante.Equals("Tú", StringComparison.OrdinalIgnoreCase))
                     hablante = "Tú";

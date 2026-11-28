@@ -5,6 +5,8 @@ using TMPro;
 public class EventoPuertaAtascada : EventoBase
 {
     public string mensajeInicial = "¡La puerta se atascó!";
+    [Tooltip("Indicador de sonido (accesibilidad) al destrabar la puerta")]
+    public string indicadorDestrabada = "*la puerta se destraba con un crujido*";
     public string mensajeInstruccion = "¡Presiona {teclaAcelerar} 10 veces rápido!";
     public Color colorMensaje = Color.yellow;
 
@@ -150,6 +152,7 @@ public class EventoPuertaAtascada : EventoBase
         }
 
         Sonidos.ReproducirQte(b => b.puertaDestrabada);
+        IndicadoresSonido.Mostrar(indicadorDestrabada, IndicadoresSonido.Lado.Frente, true, 2f);
 
         if (PanelMensajesMonitor.Instance != null)
         {

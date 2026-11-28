@@ -15,23 +15,29 @@ public class PantallaFueraDeServicio : MonoBehaviour
     public float segundosPorLetra = 0.035f;
     public float pausaEntreLineas = 0.35f;
 
+    [Tooltip("Velocidad de la frase final que se escribe mientras se oscurece la pantalla")]
+    public float segundosPorLetraFrase = 0.07f;
+    public float duracionDesaparecerFrase = 1f;
+
     private string escenaMenu = "Menu inicio";
+    private string frase;
     private Image fondo;
     private TextMeshProUGUI titulo;
     private TextMeshProUGUI estadisticas;
+    private TextMeshProUGUI textoFrase;
     private GameObject boton;
 
-    public static void Mostrar(string escenaMenu = "Menu inicio")
+    public static void Mostrar(string escenaMenu = "Menu inicio", string frase = null)
     {
         if (Mostrando) return;
         Mostrando = true;
 
-        // Al perder se borra la partida guardada (aunque el jugador cierre el juego en esta pantalla).
         MenuPrincipal.BorrarPartidaGuardada();
 
         var go = new GameObject("PantallaFueraDeServicio");
         var pantalla = go.AddComponent<PantallaFueraDeServicio>();
         pantalla.escenaMenu = escenaMenu;
+        pantalla.frase = frase;
     }
 
     private void Start()
@@ -39,7 +45,6 @@ public class PantallaFueraDeServicio : MonoBehaviour
         PausaJuego.Pedir(this);
         CrearUI();
         MusicaFinal.Iniciar(escenaMenu);
-        StartCoroutine(ApagarAmbiente());
         StartCoroutine(Secuencia());
     }
 
@@ -49,15 +54,12 @@ public class PantallaFueraDeServicio : MonoBehaviour
         PausaJuego.Liberar(this);
     }
 
-    // Baja y apaga los sonidos de ambiente (gente, aves, etc.) mientras se oscurece la pantalla.
-    // Se salvan la música final y la fuente de Sonidos (clic de los botones).
-    // Como el juego queda pausado, el ambiente no vuelve a empezar hasta salir de la escena.
     private IEnumerator ApagarAmbiente()
     {
         var fuentes = new System.Collections.Generic.List<AudioSource>();
         var volumenes = new System.Collections.Generic.List<float>();
 
-        foreach (var f in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+        foreach (var f in FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude))
         {
             if (f.GetComponent<MusicaFinal>() != null || f.GetComponent<Sonidos>() != null) continue;
             fuentes.Add(f);
@@ -78,9 +80,37 @@ public class PantallaFueraDeServicio : MonoBehaviour
             if (f != null) { f.Stop(); f.volume = 0f; }
     }
 
+    public const string IdDialogoFrase = "frase_final";
+
     private IEnumerator Secuencia()
     {
+        Coroutine escribiendo = null;
+        DialogoManager dialogos = null;
+        if (!string.IsNullOrEmpty(frase))
+        {
+            dialogos = DialogoManager.Instance;
+            if (dialogos != null && dialogos.panelDialogo != null)
+                dialogos.MostrarDialogoSinSaltar(IdDialogoFrase, new System.Collections.Generic.List<LineaDialogo>
+                {
+                    new LineaDialogo { hablante = ComentariosNoche.Hablante, texto = frase, imagen = "" }
+                }, segundosPorLetraFrase);
+            else
+            {
+                dialogos = null;
+                escribiendo = StartCoroutine(EscribirFrase());
+            }
+        }
+
+        StartCoroutine(ApagarAmbiente());
         yield return Fundido(a => fondo.color = new Color(0f, 0f, 0f, a), 0f, 1f, duracionOscurecer);
+
+        if (dialogos != null) dialogos.CerrarDialogo();
+
+        if (escribiendo != null)
+        {
+            StopCoroutine(escribiendo);
+            yield return Fundido(a => textoFrase.alpha = a, 1f, 0f, duracionDesaparecerFrase);
+        }
 
         yield return Fundido(a => titulo.alpha = a, 0f, 1f, duracionAparecerTitulo);
         yield return new WaitForSecondsRealtime(tiempoTituloVisible);
@@ -99,6 +129,16 @@ public class PantallaFueraDeServicio : MonoBehaviour
         }
 
         boton.SetActive(true);
+    }
+
+    private IEnumerator EscribirFrase()
+    {
+        textoFrase.text = "";
+        foreach (char c in frase)
+        {
+            textoFrase.text += c;
+            yield return new WaitForSecondsRealtime(segundosPorLetraFrase);
+        }
     }
 
     private IEnumerator Fundido(System.Action<float> aplicar, float desde, float hasta, float duracion)
@@ -121,7 +161,7 @@ public class PantallaFueraDeServicio : MonoBehaviour
         data.CerrarEstadisticasDelDia();
         data.RegistrarPopularidad();
 
-        return new[]
+        var lineas = new System.Collections.Generic.List<string>
         {
             $"Días jugados: {data.diaActual}",
             $"Dinero recaudado: ${data.dineroRecaudadoTotal}",
@@ -130,6 +170,17 @@ public class PantallaFueraDeServicio : MonoBehaviour
             $"Máximo recaudado en un día: ${data.maxGanadoEnUnDia}",
             $"Máximo perdido en un día: ${data.maxPerdidoEnUnDia}",
         };
+
+        int total = BondadososManager.TotalDialogos;
+        if (total > 0)
+        {
+            lineas.Add($"Diálogos encontrados: {BondadososManager.DialogosEncontrados}/{total}");
+            var faltan = BondadososManager.DialogosQueFaltan();
+            if (faltan.Count > 0)
+                Debug.Log("Diálogos de pasajeros que faltan (id#número, 0 = el primero): " + string.Join(", ", faltan));
+        }
+
+        return lineas.ToArray();
     }
 
     private void CrearUI()
@@ -153,6 +204,10 @@ public class PantallaFueraDeServicio : MonoBehaviour
 
         titulo = CrearTexto(canvasGO.transform, "ASCENSOR FUERA DE SERVICIO", 84f * escala, Vector2.zero, new Vector2(1700f, 200f) * escala, TextAlignmentOptions.Center);
         titulo.alpha = 0f;
+
+        textoFrase = CrearTexto(canvasGO.transform, "", 44f * escala, new Vector2(0f, -330f) * escala, new Vector2(1500f, 220f) * escala, TextAlignmentOptions.Top);
+        textoFrase.fontStyle = FontStyles.Italic;
+        textoFrase.textWrappingMode = TextWrappingModes.Normal;
 
         estadisticas = CrearTexto(canvasGO.transform, "", 40f * escala, new Vector2(0f, 60f) * escala, new Vector2(1000f, 500f) * escala, TextAlignmentOptions.MidlineLeft);
         estadisticas.lineSpacing = 20f;

@@ -44,7 +44,16 @@ public class AmbienteAves : MonoBehaviour
         [System.NonSerialized] public AudioLowPassFilter filtro;
         [System.NonSerialized] public float espera = -1f;
         [System.NonSerialized] public Tramo tramoActual;
+        [System.NonSerialized] public float sonando;
+        [System.NonSerialized] public float cortarEn;
+        [System.NonSerialized] public float volumenCanto;
     }
+
+    [Header("Duración de cada canto")]
+    [Tooltip("Qué parte del sonido se escucha (1 = entero, 0.8 = se corta al 80%)")]
+    [Range(0.3f, 1f)] public float duracionRelativa = 0.8f;
+    [Tooltip("Segundos que tarda en apagarse al cortarlo, para que no se corte de golpe")]
+    public float fundidoCorte = 0.5f;
 
     [Tooltip("Variación de tono para que no suene siempre igual")]
     public Vector2 rangoTono = new Vector2(0.92f, 1.08f);
@@ -119,6 +128,8 @@ public class AmbienteAves : MonoBehaviour
     {
         if (ave.fuente == null || ave.sonidos == null || ave.sonidos.Length == 0) return;
 
+        AcortarCanto(ave);
+
         Tramo tramo = BuscarTramo(ave, hora);
         if (tramo != ave.tramoActual)
         {
@@ -134,6 +145,24 @@ public class AmbienteAves : MonoBehaviour
 
         Cantar(ave, tramo);
         ave.espera = Random.Range(tramo.intervaloMin, tramo.intervaloMax);
+    }
+
+    private void AcortarCanto(Ave ave)
+    {
+        if (!ave.fuente.isPlaying || ave.cortarEn <= 0f) return;
+
+        ave.sonando += Time.deltaTime;
+        float quedan = ave.cortarEn - ave.sonando;
+
+        if (quedan <= 0f)
+        {
+            ave.fuente.Stop();
+            ave.cortarEn = 0f;
+        }
+        else if (fundidoCorte > 0f && quedan < fundidoCorte)
+        {
+            ave.fuente.volume = ave.volumenCanto * (quedan / fundidoCorte);
+        }
     }
 
     private Tramo BuscarTramo(Ave ave, float hora)
@@ -153,7 +182,13 @@ public class AmbienteAves : MonoBehaviour
         ave.fuente.panStereo = pan;
         ave.fuente.pitch = Random.Range(rangoTono.x, rangoTono.y);
         ave.filtro.cutoffFrequency = tramo.lejano ? corteLejano : 22000f;
-        ave.fuente.PlayOneShot(clip, tramo.volumen * Configuracion.VolumenAmbiente);
+        ave.volumenCanto = tramo.volumen * Configuracion.VolumenAmbiente;
+        ave.fuente.clip = clip;
+        ave.fuente.volume = ave.volumenCanto;
+        ave.fuente.Play();
+
+        ave.sonando = 0f;
+        ave.cortarEn = duracionRelativa < 1f ? clip.length / Mathf.Max(0.01f, ave.fuente.pitch) * duracionRelativa : 0f;
 
         string plantilla = string.IsNullOrEmpty(ave.textoIndicador)
             ? (ave.nombre == "Gaviota" ? "*gaviotas {distancia}*" : $"*canto de {ave.nombre.ToLower()} {{distancia}}*")

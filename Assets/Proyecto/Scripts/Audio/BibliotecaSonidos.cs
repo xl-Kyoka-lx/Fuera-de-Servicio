@@ -38,8 +38,11 @@ public class BibliotecaSonidos : ScriptableObject
     public AudioClip[] genteEnojada;
     public AudioClip[] genteFeliz;
     [Range(0f, 1f)] public float volumenGente = 0.6f;
-    [Tooltip("Segundos sin pasajeros antes de que suene la gente")]
-    public float segundosSinPasajeros = 5f;
+    [Tooltip("Cada cuántos segundos suena la gente (se elige al azar entre el mínimo y el máximo)")]
+    public float intervaloGenteMin = 50f;
+    public float intervaloGenteMax = 70f;
+    [Tooltip("Si el jugador pasa estos segundos sin tocar nada, la gente suena antes (0 = nunca)")]
+    public float segundosInactivoParaGente = 10f;
     [Tooltip("Desde esta popularidad (%) suena gente feliz")]
     public float popularidadFeliz = 80f;
     [Tooltip("Hasta esta popularidad (%) suena gente enojada")]

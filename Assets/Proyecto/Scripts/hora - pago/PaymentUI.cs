@@ -26,10 +26,18 @@ public class PaymentUI : MonoBehaviour
             GameManager.Instance.gameData.OnDataChanged -= ActualizarTextos;
     }
 
+    private int ultimoDinero = int.MinValue;
+    private int ultimoCosto = int.MinValue;
+    private int ultimoNeto = int.MinValue;
+
     private void Update()
     {
-        
-        ActualizarTextos();
+        if (paymentManager == null || GameManager.Instance == null) return;
+
+        if (GameManager.Instance.gameData.dineroTotal != ultimoDinero
+            || paymentManager.costoPago != ultimoCosto
+            || paymentManager.netoDelDia != ultimoNeto)
+            ActualizarTextos();
     }
 
     private void ActualizarTextos()
@@ -39,6 +47,9 @@ public class PaymentUI : MonoBehaviour
 
         int costo = paymentManager.costoPago;
         int dinero = GameManager.Instance.gameData.dineroTotal;
+        ultimoDinero = dinero;
+        ultimoCosto = costo;
+        ultimoNeto = paymentManager.netoDelDia;
 
         if (textoCosto != null)
         {

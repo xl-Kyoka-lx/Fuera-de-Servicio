@@ -49,6 +49,24 @@ public class DialogoManager : MonoBehaviour
 
     public GameData gameDataFallback;
 
+    [Header("Preguntas (botones de respuesta)")]
+    [Tooltip("Posición de los botones dentro del panel de diálogo (centro de la fila)")]
+    public Vector2 posicionBotones = new Vector2(0f, -125f);
+    public Vector2 tamanoBoton = new Vector2(200f, 32f);
+    public float separacionBotones = 40f;
+    public Color colorBoton = new Color(0f, 1f, 0.81f, 1f);
+    public Color colorTextoBoton = new Color(0.2f, 0.2f, 0.2f, 1f);
+    public float tamanoTextoBoton = 24f;
+    [Tooltip("Si queda vacío se usa el sprite de botón por defecto de Unity")]
+    public Sprite spriteBoton;
+
+    public const string IdPregunta = "pregunta";
+
+    private DecisionUI.Opcion[] opcionesPregunta;
+    private readonly List<GameObject> botonesPregunta = new List<GameObject>();
+
+    public bool HayPreguntaActiva => opcionesPregunta != null;
+
     private void Awake()
     {
         Instance = this; 
@@ -151,21 +169,47 @@ public class DialogoManager : MonoBehaviour
             return;
         }
 
-        dialogoActual = dialogo;
-        indiceLineaActual = 0;
-
-        if (EstadoJuegoManager.Instance != null)
-            EstadoJuegoManager.Instance.CambiarEstado(EstadoJuego.EnDialogo);
-
-        if (panelDialogo != null) panelDialogo.SetActive(true);
-        MostrarLineaActual();
+        Abrir(dialogo, null);
     }
 
     public void MostrarDialogoDirecto(string id, List<LineaDialogo> lineas)
     {
         if (lineas == null || lineas.Count == 0) return;
 
-        dialogoActual = new Dialogo { id = id, lineas = lineas };
+        Abrir(new Dialogo { id = id, lineas = lineas }, null);
+    }
+
+    private bool sinSaltar = false;
+    private float segundosPorLetraForzados = -1f;
+
+    public void MostrarDialogoSinSaltar(string id, List<LineaDialogo> lineas, float segundosPorLetra)
+    {
+        if (lineas == null || lineas.Count == 0) return;
+
+        Abrir(new Dialogo { id = id, lineas = lineas }, null);
+        sinSaltar = true;
+        segundosPorLetraForzados = segundosPorLetra;
+    }
+
+    public void CerrarDialogo()
+    {
+        if (dialogoActual != null) TerminarDialogo();
+    }
+
+    public void MostrarPregunta(string hablante, string texto, params DecisionUI.Opcion[] opciones)
+    {
+        var lineas = new List<LineaDialogo> { new LineaDialogo { hablante = hablante, texto = texto } };
+        Abrir(new Dialogo { id = IdPregunta, lineas = lineas }, opciones != null && opciones.Length > 0 ? opciones : null);
+    }
+
+    private void Abrir(Dialogo dialogo, DecisionUI.Opcion[] opciones)
+    {
+        LimpiarBotones();
+        opcionesPregunta = opciones;
+        sinSaltar = false;
+        segundosPorLetraForzados = -1f;
+
+        dialogoActual = dialogo;
         indiceLineaActual = 0;
 
         if (EstadoJuegoManager.Instance != null)
@@ -229,17 +273,23 @@ public class DialogoManager : MonoBehaviour
         for (int i = 0; i < textoCompleto.Length; i++)
         {
             textoContenido.text = textoCompleto.Substring(0, i + 1);
-            yield return PausaManager.Esperar(Configuracion.SegundosPorLetra);
+            yield return PausaManager.Esperar(segundosPorLetraForzados > 0f ? segundosPorLetraForzados : Configuracion.SegundosPorLetra);
         }
 
         textoContenido.text = textoCompleto;
+        corrutinaTipeo = null;
+        TerminoDeEscribir();
+    }
+
+    private void TerminoDeEscribir()
+    {
         escribiendo = false;
         esperandoInput = true;
 
-        if (indicadorContinuar != null)
+        if (opcionesPregunta != null)
+            CrearBotones();
+        else if (indicadorContinuar != null && !sinSaltar)
             indicadorContinuar.SetActive(true);
-
-        corrutinaTipeo = null;
     }
 
     private void Update()
@@ -257,7 +307,7 @@ public class DialogoManager : MonoBehaviour
 
     private void Continuar()
     {
-        if (dialogoActual == null) return;
+        if (dialogoActual == null || sinSaltar) return;
 
         if (escribiendo)
         {
@@ -267,18 +317,87 @@ public class DialogoManager : MonoBehaviour
             LineaDialogo linea = dialogoActual.lineas[indiceLineaActual];
             textoContenido.text = ReemplazarPlaceholders(linea.texto);
 
-            escribiendo = false;
-            esperandoInput = true;
-
-            if (indicadorContinuar != null)
-                indicadorContinuar.SetActive(true);
+            TerminoDeEscribir();
             return;
         }
 
-        if (esperandoInput)
+        if (esperandoInput && opcionesPregunta == null)
         {
             SiguienteLinea();
         }
+    }
+
+    private void CrearBotones()
+    {
+        LimpiarBotones();
+        if (panelDialogo == null || opcionesPregunta == null) return;
+
+        Sprite sprite = spriteBoton;
+        if (sprite == null)
+        {
+            try { sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd"); }
+            catch { sprite = null; }
+        }
+
+        int n = opcionesPregunta.Length;
+        for (int i = 0; i < n; i++)
+        {
+            DecisionUI.Opcion op = opcionesPregunta[i];
+
+            var go = new GameObject("Boton_" + op.texto, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(panelDialogo.transform, false);
+
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = posicionBotones + new Vector2((i - (n - 1) / 2f) * (tamanoBoton.x + separacionBotones), 0f);
+            rt.sizeDelta = tamanoBoton;
+
+            var img = go.GetComponent<Image>();
+            img.color = colorBoton;
+            if (sprite != null)
+            {
+                img.sprite = sprite;
+                img.type = Image.Type.Sliced;
+            }
+
+            go.GetComponent<Button>().onClick.AddListener(() => ElegirOpcion(op.accion));
+
+            var textoGo = new GameObject("Texto", typeof(RectTransform));
+            textoGo.transform.SetParent(go.transform, false);
+
+            var t = textoGo.AddComponent<TextMeshProUGUI>();
+            if (textoContenido != null) t.font = textoContenido.font;
+            t.text = op.texto;
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 10f;
+            t.fontSizeMax = tamanoTextoBoton;
+            t.color = colorTextoBoton;
+            t.alignment = TextAlignmentOptions.Center;
+            t.raycastTarget = false;
+
+            var trt = t.rectTransform;
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(6f, 0f);
+            trt.offsetMax = new Vector2(-6f, 0f);
+
+            botonesPregunta.Add(go);
+        }
+    }
+
+    private void ElegirOpcion(System.Action accion)
+    {
+        if (opcionesPregunta == null) return;
+
+        TerminarDialogo();
+        accion?.Invoke();
+    }
+
+    private void LimpiarBotones()
+    {
+        foreach (var b in botonesPregunta)
+            if (b != null) Destroy(b);
+        botonesPregunta.Clear();
     }
 
     private void SiguienteLinea()
@@ -303,6 +422,14 @@ public class DialogoManager : MonoBehaviour
         indiceLineaActual = 0;
         escribiendo = false;
         esperandoInput = false;
+        sinSaltar = false;
+        segundosPorLetraForzados = -1f;
+
+        if (corrutinaTipeo != null) StopCoroutine(corrutinaTipeo);
+        corrutinaTipeo = null;
+
+        LimpiarBotones();
+        opcionesPregunta = null;
 
         if (panelDialogo != null) panelDialogo.SetActive(false);
         if (indicadorContinuar != null) indicadorContinuar.SetActive(false);

@@ -4,6 +4,9 @@ using UnityEngine.InputSystem;
 
 public class EventoEngrase : EventoBase
 {
+    [Header("Indicador de sonido (accesibilidad)")]
+    public string indicadorEngrasando = "*la grasa chorrea sobre la polea*";
+
     [Header("Mensajes (salen en la TV)")]
     public string mensajeInicial = "¡Sobrecalentamiento! Falta grasa en la polea";
     public string mensajeInstruccion = "Mantén {teclaAcelerar} para subir el cuadrado y sigue la línea";
@@ -236,6 +239,7 @@ public class EventoEngrase : EventoBase
             if (bib != null) fuenteEngrase.volume = bib.volumenQte * Configuracion.VolumenQte;
             if (fuenteEngrase.time > 0f) fuenteEngrase.UnPause();
             else fuenteEngrase.Play();
+            IndicadoresSonido.Mostrar(indicadorEngrasando, IndicadoresSonido.Lado.Frente, true, 1.5f);
         }
         else if (!sonar && fuenteEngrase.isPlaying)
         {

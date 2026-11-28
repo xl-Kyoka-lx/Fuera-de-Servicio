@@ -1,16 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Brillo de Opciones: una capa encima de todo el juego.
-/// Bajo 0.5 la capa es negra y oscurece; sobre 0.5 es blanca y aclara. En 0.5 no se ve.
-/// Se crea sola y sobrevive a los cambios de escena.
-/// </summary>
 public static class FiltroBrillo
 {
-    // Qué tan oscuro queda con la barra al mínimo (0 a 1)
     public static float OscuridadMaxima = 0.6f;
-    // Qué tan claro queda con la barra al máximo (0 a 1)
     public static float ClaridadMaxima = 0.25f;
 
     private static Image capa;
@@ -45,7 +38,6 @@ public static class FiltroBrillo
         var hijo = new GameObject("Capa", typeof(RectTransform));
         hijo.transform.SetParent(go.transform, false);
 
-        // Un poco más grande que la pantalla, para que el temblor de cámara no deje bordes sin cubrir
         var rt = (RectTransform)hijo.transform;
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;

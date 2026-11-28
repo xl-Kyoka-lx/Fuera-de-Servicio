@@ -26,6 +26,9 @@ public class EventoFrenado : MonoBehaviour
     [Tooltip("Mantenimiento que se pierde con un frenado brusco o si no frena")]
     public float dañoFallo = 10f;
 
+    [Header("Indicador de sonido (accesibilidad)")]
+    public string indicadorFrenadoBrusco = "*golpe seco del ascensor al frenar*";
+
     [Header("Temblor de pantalla (frenado brusco o sin frenar)")]
     public bool temblarEnFrenadoBrusco = true;
     public float duracionTemblor = 0.5f;
@@ -283,6 +286,7 @@ public class EventoFrenado : MonoBehaviour
         if (resultado == ResultadoFrenado.Malo)
         {
             Sonidos.ReproducirQte(b => b.ascensorDetenido);
+            IndicadoresSonido.Mostrar(indicadorFrenadoBrusco, IndicadoresSonido.Lado.Frente, true);
             if (temblarEnFrenadoBrusco)
                 TemblorPantalla.Temblar(duracionTemblor, intensidadTemblor);
         }
