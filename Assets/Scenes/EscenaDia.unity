@@ -12436,7 +12436,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusManager
   pasajerosPorDescuentoLimpieza: 30
-  descuentoLimpieza: 5
+  descuentoLimpieza: 7
   pasajerosPorDescuentoMantenimiento: 50
   descuentoMantenimiento: 5
 --- !u!4 &1402869931
@@ -12954,6 +12954,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1417694765}
   - component: {fileID: 1417694764}
+  - component: {fileID: 1421303120}
   m_Layer: 8
   m_Name: Ascensor 2
   m_TagString: Untagged
@@ -14014,6 +14015,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1544431834}
   - component: {fileID: 1544431833}
+  - component: {fileID: 1020061769}
   m_Layer: 8
   m_Name: Ascensor 1
   m_TagString: Untagged
@@ -18949,6 +18951,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2145990188}
   m_CullTransparentMesh: 1
+--- !u!114 &1020061769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544431832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bd8bc246cea4b9d896d9ecc672e5512, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CabinaApariencia
+  numeroCabina: 0
+--- !u!114 &1421303120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1417694761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bd8bc246cea4b9d896d9ecc672e5512, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CabinaApariencia
+  numeroCabina: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

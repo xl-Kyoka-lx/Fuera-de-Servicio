@@ -6,7 +6,7 @@ public class StatusManager : MonoBehaviour
     [Tooltip("Cada cuántos pasajeros transportados baja la limpieza")]
     public int pasajerosPorDescuentoLimpieza = 30;
     [Tooltip("Cuánto baja la limpieza (en puntos de porcentaje)")]
-    public float descuentoLimpieza = 5f;
+    public float descuentoLimpieza = 7f;
 
     [Header("Mantenimiento")]
     [Tooltip("Cada cuántos pasajeros transportados baja el mantenimiento")]

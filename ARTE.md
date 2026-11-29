@@ -48,7 +48,7 @@ otro ID y los prefabs dejan de encontrarlos.
 
 ## Qué hay que reemplazar
 
-Todo está en `Assets/Proyecto/Sprite/`, salvo los fondos.
+Todo está en `Assets/Proyecto/Sprite/`, excepto los fondos.
 
 | Imagen | Tamaño actual | Dónde se usa |
 |---|---|---|
@@ -87,6 +87,34 @@ tienen dos campos opcionales en el Inspector, sección **Arte (opcional)**:
 Si se dejan vacíos se siguen dibujando por código. El arte se tiñe con los colores de la
 sección **Colores**; si tu dibujo ya trae su color, pon `Color Disco` y `Color Anillo` en
 blanco. Los colores de acierto y fallo se siguen aplicando encima.
+
+## Estados del ascensor según la limpieza
+
+La limpieza es una sola, pero las cabinas se ensucian **una por una**. Los dibujos se ponen
+en un solo lugar: `Assets/Proyecto/Resources/AparienciaAscensor.asset`.
+
+| Limpieza | Cabina sorteada | La otra cabina |
+|---|---|---|
+| 60% o más | Limpio | Limpio |
+| 30% a 59% | Sucio | Limpio |
+| menos de 30% | Sucio | Sucio |
+
+Dibujos a entregar: **Limpio** (el `Ascensor.png` normal) y **Sucio**.
+
+- Cuál cabina se ensucia primero se sortea. Si la limpieza vuelve a 60% o más, se sortea de
+  nuevo la próxima vez.
+- Dibuja cada estado **del mismo tamaño que `Ascensor.png`** (434×201) para que no salte.
+- Arrastra cada dibujo al campo **Sprite** de su estado. Si un estado no tiene dibujo, se usa
+  el de la escena.
+- Mientras no haya dibujos, el **Tinte** oscurece la cabina hacia café para que se note el
+  cambio. Cuando pongas los dibujos, deja los tintes en **blanco**.
+- **Umbrales** tiene los porcentajes. Cada umbral que se cruza ensucia una cabina más un
+  estado. Para usar un tercer estado (por ejemplo *Muy sucio*), agrégalo al final de
+  **Estados** y pon 4 umbrales (por ejemplo 80, 60, 40 y 20).
+- Durante el día, cada cabina cambia **solo cuando está abajo** (lejos), así el jugador no ve
+  el cambio: la cabina sube ya sucia. En la noche cambia al instante.
+- Cada cabina tiene un **Numero Cabina** (0 o 1) en su componente `CabinaApariencia`. Tiene
+  que ser el mismo en la escena del día y en la de la noche, para que siga sucia la misma.
 
 ## Retratos de diálogo
 
