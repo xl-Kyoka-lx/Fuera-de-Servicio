@@ -15,6 +15,8 @@ public class PaymentManager : MonoBehaviour
 
     [Tooltip("Lo que dice el protagonista mientras la pantalla se va a negro al no poder pagar")]
     [TextArea] public string fraseFinal = "No me alcanzó... Di todo lo que tenía y aun así no pude hacerlo, papá. ¿Qué es lo que haré ahora? La gente ya no podrá subir por aquí.";
+    [Tooltip("La que se dice si se pierde desde el día 'Dia Final Aceptado' del GameManager")]
+    [TextArea] public string fraseFinalAceptacion = "Un ascensor que nadie cuida... cómo se supone que lo sostenga una sola persona.";
 
     public event Action OnPagoExitoso;
     public event Action OnDerrota;
@@ -134,7 +136,8 @@ public class PaymentManager : MonoBehaviour
     {
         esperandoPago = false;
         if (panelPago != null) panelPago.SetActive(false);
-        PantallaFueraDeServicio.Mostrar(frase: fraseFinal);
+        bool aguanto = GameManager.Instance != null && GameManager.Instance.AguantoHastaElFinal;
+        PantallaFueraDeServicio.Mostrar(frase: aguanto ? fraseFinalAceptacion : fraseFinal);
 
         OnDerrota?.Invoke();
     }

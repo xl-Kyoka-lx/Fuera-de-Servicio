@@ -11,6 +11,8 @@ public class DerrotaAveria : MonoBehaviour
     public string textoBoton = "Volver al menú";
     [Tooltip("Lo que dice el protagonista mientras la pantalla se va a negro")]
     [TextArea] public string fraseFinal = "No, no, no... papá, se cortó... No pude sostenerlo, ya no podré seguir... Papá, perdón, perdón, perdón.";
+    [Tooltip("La que se dice si se pierde desde el día 'Dia Final Aceptado' del GameManager")]
+    [TextArea] public string fraseFinalAceptacion = "Lo rompieron... tanto que lo cuidé y lo terminaron de romper, no es mi culpa, papá... perdón.";
     [Tooltip("Nombre exacto de la escena del menú principal")]
     public string escenaMenu = "Menu inicio";
     [Tooltip("Segundos de espera antes de mostrar la pantalla")]
@@ -46,6 +48,7 @@ public class DerrotaAveria : MonoBehaviour
     {
         yield return PausaManager.Esperar(retraso);
 
-        PantallaFueraDeServicio.Mostrar(escenaMenu, fraseFinal);
+        bool aguanto = GameManager.Instance != null && GameManager.Instance.AguantoHastaElFinal;
+        PantallaFueraDeServicio.Mostrar(escenaMenu, aguanto ? fraseFinalAceptacion : fraseFinal);
     }
 }

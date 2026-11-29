@@ -25,6 +25,12 @@ public class GameManager : MonoBehaviour
     [Tooltip("Puntos de popularidad que se ganan por cada uno que quede sobre el umbral")]
     public float popularidadGanadaPequena = 3f;
 
+    [Header("Final")]
+    [Tooltip("Si se pierde desde este día en adelante, el protagonista dice la frase de aceptación en vez de la de culpa")]
+    public int diaFinalAceptado = 15;
+
+    public bool AguantoHastaElFinal => gameData != null && gameData.diaActual >= diaFinalAceptado;
+
     [Header("Economía: subsidio y cobros diarios")]
     public ConfigEconomia economia = new ConfigEconomia();
 
