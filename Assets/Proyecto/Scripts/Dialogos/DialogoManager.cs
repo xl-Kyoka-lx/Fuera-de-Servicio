@@ -49,9 +49,15 @@ public class DialogoManager : MonoBehaviour
 
     public GameData gameDataFallback;
 
-    [Header("Preguntas (botones de respuesta)")]
+    [Header("Preguntas: botones hechos a mano")]
+    [Tooltip("Botones armados en la escena, en el orden de las respuestas (el 1 es la primera opción). Se ocultan solos hasta que sale una pregunta. Si falta alguno, se crean por código con los valores de abajo")]
+    public Button[] botonesPropios;
+    [Tooltip("Si está marcado, el texto de cada botón se reemplaza por el de la respuesta. Desmárcalo para dejar el texto que le pusiste en la escena")]
+    public bool usarTextoDeLaRespuesta = true;
+
+    [Header("Preguntas: botones creados por código (respaldo)")]
     [Tooltip("Posición de los botones dentro del panel de diálogo (centro de la fila)")]
-    public Vector2 posicionBotones = new Vector2(0f, -125f);
+    public Vector2 posicionBotones = new Vector2(0f, 100f);
     public Vector2 tamanoBoton = new Vector2(200f, 32f);
     public float separacionBotones = 40f;
     public Color colorBoton = new Color(0f, 1f, 0.81f, 1f);
@@ -83,6 +89,7 @@ public class DialogoManager : MonoBehaviour
     {
         if (panelDialogo != null) panelDialogo.SetActive(false);
         if (indicadorContinuar != null) indicadorContinuar.SetActive(false);
+        LimpiarBotones();
 
         ValidarPlaceholders();
     }
@@ -330,7 +337,9 @@ public class DialogoManager : MonoBehaviour
     private void CrearBotones()
     {
         LimpiarBotones();
-        if (panelDialogo == null || opcionesPregunta == null) return;
+        if (opcionesPregunta == null) return;
+        if (UsarBotonesPropios()) return;
+        if (panelDialogo == null) return;
 
         Sprite sprite = spriteBoton;
         if (sprite == null)
@@ -393,11 +402,45 @@ public class DialogoManager : MonoBehaviour
         accion?.Invoke();
     }
 
+    private bool UsarBotonesPropios()
+    {
+        int n = opcionesPregunta.Length;
+        if (botonesPropios == null || botonesPropios.Length < n) return false;
+        for (int i = 0; i < n; i++)
+            if (botonesPropios[i] == null) return false;
+
+        for (int i = 0; i < n; i++)
+        {
+            DecisionUI.Opcion op = opcionesPregunta[i];
+            Button b = botonesPropios[i];
+
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() => ElegirOpcion(op.accion));
+
+            if (usarTextoDeLaRespuesta)
+            {
+                var t = b.GetComponentInChildren<TMP_Text>(true);
+                if (t != null) t.text = op.texto;
+            }
+
+            b.gameObject.SetActive(true);
+        }
+        return true;
+    }
+
     private void LimpiarBotones()
     {
         foreach (var b in botonesPregunta)
             if (b != null) Destroy(b);
         botonesPregunta.Clear();
+
+        if (botonesPropios == null) return;
+        foreach (var b in botonesPropios)
+        {
+            if (b == null) continue;
+            b.onClick.RemoveAllListeners();
+            b.gameObject.SetActive(false);
+        }
     }
 
     private void SiguienteLinea()
