@@ -26,6 +26,9 @@ Qué hace sola la herramienta:
   imagen tenga otra resolución (ajusta los *Pixels Per Unit*).
 - Sube el tamaño máximo de textura para que Unity no te reduzca imágenes grandes.
 - Guarda una copia del placeholder en `Library/ArteRespaldo/` por si quieres volver atrás.
+- Acepta imágenes de **cualquier tamaño**. Si el ancho o el alto no es múltiplo de 4, Unity no
+  puede comprimirla y mostraría un aviso amarillo; la herramienta la deja sin comprimir para que
+  no salga. No hace falta redimensionar el dibujo.
 
 Si tu imagen tiene **otras proporciones** que el placeholder (por ejemplo, más ancha), el
 objeto se verá con esas proporciones nuevas. Puede que haya que ajustar su escala o su

@@ -171,6 +171,11 @@ public class InventarioArte : EditorWindow
         int lado = Mathf.Max(anchoNuevo, altoNuevo);
         while (imp.maxTextureSize < lado && imp.maxTextureSize < 8192) imp.maxTextureSize *= 2;
 
+        // La compresión DXT/BC solo admite lados múltiplos de 4; si no lo son, Unity avisa y no comprime.
+        // Se deja sin comprimir a propósito para que no salga el aviso (y el arte no pierde calidad).
+        bool noMultiplo4 = anchoNuevo % 4 != 0 || altoNuevo % 4 != 0;
+        if (noMultiplo4) imp.textureCompression = TextureImporterCompression.Uncompressed;
+
         if (mantenerTamano && anchoViejo > 0) imp.spritePixelsPerUnit = e.ppu * fx;
 
         if (imp.spriteImportMode == SpriteImportMode.Multiple)
@@ -205,6 +210,8 @@ public class InventarioArte : EditorWindow
         string aviso = e.cortes > 1
             ? $"\n\nEsta imagen tiene {e.cortes} sprites. Se escalaron los cortes; revisa en el Sprite Editor que calcen con el dibujo nuevo (mueve los cortes, no los borres)."
             : "";
+        if (noMultiplo4)
+            aviso += "\n\nEl tamaño no es múltiplo de 4, así que la imagen quedó sin comprimir. Es normal y no afecta al juego.";
         EditorUtility.DisplayDialog("Arte reemplazado",
             $"{Path.GetFileName(ruta)}: {anchoViejo}×{altoViejo} → {anchoNuevo}×{altoNuevo} px.\n" +
             $"Respaldo del placeholder en {respaldo}.{aviso}", "OK");
