@@ -22,6 +22,7 @@ public static class Configuracion
     public const string NombreSliderVelocidad = "Velocidad_Texto";
     public const string NombreAudioMono = "Audio_Mono";
     public const string NombreIndicadores = "Indicadores_Sonido";
+    public const string NombreBotonCarpetaMusica = "Abrir_Carpeta_Musica";
 
     private const string ClaveVolumen = "Config_Volumen";
     private const string ClaveAscensor = "Config_VolumenAscensor";
@@ -130,6 +131,12 @@ public static class Configuracion
                 toggle.SetIsOnWithoutNotify(AudioMono);
                 toggle.onValueChanged.AddListener(CambiarAudioMono);
             }
+        }
+
+        foreach (var boton in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
+        {
+            if (boton.gameObject.scene != escena || boton.name != NombreBotonCarpetaMusica) continue;
+            boton.onClick.AddListener(MusicaJugador.AbrirCarpeta);
         }
 
         foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))

@@ -62,6 +62,7 @@ public class PantallaFueraDeServicio : MonoBehaviour
         foreach (var f in FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude))
         {
             if (f.GetComponent<MusicaFinal>() != null || f.GetComponent<Sonidos>() != null) continue;
+            if (f.GetComponent<MusicaJugador>() != null) continue; // hace su propio fade out
             fuentes.Add(f);
             volumenes.Add(f.volume);
         }
