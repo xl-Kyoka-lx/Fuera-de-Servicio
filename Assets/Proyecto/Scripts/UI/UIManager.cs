@@ -42,16 +42,16 @@ public class UIManager : MonoBehaviour
     private void ActualizarUI()
     {
         if (textoLimpieza != null)
-            textoLimpieza.text = $" Limpieza: {gameData.contadorLimpieza:F0}%";
+            textoLimpieza.text = $"{gameData.contadorLimpieza:F0}%";
 
         if (textoPolea != null)
-            textoPolea.text = $"Mantenimiento: {gameData.contadorGrasa:F0}%";
+            textoPolea.text = $"{gameData.contadorGrasa:F0}%";
 
         if (textoPasajeros != null)
             textoPasajeros.text = TextoPasajeros();
 
         if (textoDinero != null)
-            textoDinero.text = $" Dinero: {gameData.dineroTotal:F0}";
+            textoDinero.text = $"{gameData.dineroTotal:F0}";
 
         if (textoEstadoAscensor != null)
         {
@@ -63,9 +63,9 @@ public class UIManager : MonoBehaviour
     private string TextoPasajeros()
     {
         if (ascensorManager == null || indiceCabina < 0 || indiceCabina >= ascensorManager.ascensores.Count)
-            return " Pasajeros: -";
+            return "-";
 
         var cabina = ascensorManager.ascensores[indiceCabina];
-        return $" Pasajeros: {cabina.PasajerosTotales}/{cabina.CapacidadMaxima}";
+        return $"{cabina.PasajerosTotales}/{cabina.CapacidadMaxima}";
     }
 }
