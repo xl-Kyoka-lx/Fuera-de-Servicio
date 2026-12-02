@@ -1,10 +1,12 @@
 using UnityEngine;
 
 // Va en el objeto del fondo (el que tiene el SpriteRenderer del cielo).
-// Pone encima una copia con la imagen de atardecer y la hace aparecer poco a poco según la hora del reloj.
+// Pone encima copias con el atardecer y la noche, y las hace aparecer poco a poco según la hora del reloj:
+// día → atardecer → noche. Si una etapa no tiene imagen, se salta.
 [RequireComponent(typeof(SpriteRenderer))]
 public class FondoSegunHora : MonoBehaviour
 {
+    [Header("Atardecer")]
     [Tooltip("Imagen de atardecer. Debe tener el mismo tamaño y Pixels Per Unit que la del fondo actual")]
     public Sprite spriteAtardecer;
 
@@ -14,45 +16,74 @@ public class FondoSegunHora : MonoBehaviour
     [Tooltip("Cuántas horas del juego tarda en aparecer del todo (0 = cambio de golpe)")]
     public float horasTransicion = 1f;
 
+    [Header("Noche")]
+    [Tooltip("Imagen de noche. Debe tener el mismo tamaño y Pixels Per Unit que la del fondo actual. Vacío = no hay noche")]
+    public Sprite spriteNoche;
+
+    [Tooltip("Hora del juego en que empieza a aparecer la noche (después del atardecer)")]
+    public float horaInicioNoche = 19.5f;
+
+    [Tooltip("Cuántas horas del juego tarda en aparecer del todo (0 = cambio de golpe)")]
+    public float horasTransicionNoche = 1f;
+
+    [Header("Reloj")]
     [Tooltip("Si se deja vacío, se busca solo en la escena")]
     public ClockManager reloj;
 
     private SpriteRenderer capaAtardecer;
+    private SpriteRenderer capaNoche;
 
     private void Start()
     {
-        if (reloj == null) reloj = FindFirstObjectByType<ClockManager>();
-        if (spriteAtardecer == null) return;
+        if (reloj == null) reloj = FindAnyObjectByType<ClockManager>();
 
         var fondo = GetComponent<SpriteRenderer>();
-        var go = new GameObject("Atardecer");
-        go.transform.SetParent(transform, false);
-
-        capaAtardecer = go.AddComponent<SpriteRenderer>();
-        capaAtardecer.sprite = spriteAtardecer;
-        capaAtardecer.sortingLayerID = fondo.sortingLayerID;
-        capaAtardecer.sortingOrder = fondo.sortingOrder + 1;
-        capaAtardecer.flipX = fondo.flipX;
-        capaAtardecer.flipY = fondo.flipY;
-        capaAtardecer.sharedMaterial = fondo.sharedMaterial;
+        capaAtardecer = CrearCapa("Atardecer", spriteAtardecer, fondo, 1);
+        capaNoche = CrearCapa("Noche", spriteNoche, fondo, 2);
 
         Actualizar();
+    }
+
+    private SpriteRenderer CrearCapa(string nombre, Sprite sprite, SpriteRenderer fondo, int ordenExtra)
+    {
+        if (sprite == null) return null;
+
+        var go = new GameObject(nombre);
+        go.transform.SetParent(transform, false);
+
+        var capa = go.AddComponent<SpriteRenderer>();
+        capa.sprite = sprite;
+        capa.sortingLayerID = fondo.sortingLayerID;
+        capa.sortingOrder = fondo.sortingOrder + ordenExtra;
+        capa.flipX = fondo.flipX;
+        capa.flipY = fondo.flipY;
+        capa.sharedMaterial = fondo.sharedMaterial;
+        return capa;
     }
 
     private void Update() => Actualizar();
 
     private void Actualizar()
     {
-        if (capaAtardecer == null || reloj == null) return;
+        if (reloj == null) return;
 
         float hora = reloj.HoraDecimal;
-        float t = horasTransicion <= 0f
-            ? (hora >= horaInicioAtardecer ? 1f : 0f)
-            : Mathf.Clamp01((hora - horaInicioAtardecer) / horasTransicion);
+        AplicarAlfa(capaAtardecer, Progreso(hora, horaInicioAtardecer, horasTransicion));
+        AplicarAlfa(capaNoche, Progreso(hora, horaInicioNoche, horasTransicionNoche));
+    }
 
-        var c = capaAtardecer.color;
+    private static float Progreso(float hora, float inicio, float duracion)
+    {
+        if (duracion <= 0f) return hora >= inicio ? 1f : 0f;
+        return Mathf.Clamp01((hora - inicio) / duracion);
+    }
+
+    private static void AplicarAlfa(SpriteRenderer capa, float t)
+    {
+        if (capa == null) return;
+        var c = capa.color;
         c.a = t;
-        capaAtardecer.color = c;
-        capaAtardecer.enabled = t > 0f;
+        capa.color = c;
+        capa.enabled = t > 0f;
     }
 }

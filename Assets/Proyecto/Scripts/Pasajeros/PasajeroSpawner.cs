@@ -115,7 +115,7 @@ public class PasajeroSpawner : MonoBehaviour
     [System.Obsolete]
     private void Start()
     {
-        if (clockManager == null) clockManager = FindFirstObjectByType<ClockManager>();
+        if (clockManager == null) clockManager = FindAnyObjectByType<ClockManager>();
         if (clockManager != null)
         {
             clockManager.OnCierreDelDia += CerrarDia;

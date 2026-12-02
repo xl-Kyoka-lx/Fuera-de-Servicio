@@ -14,9 +14,10 @@
       "lineas": [
         { "hablante": "Nota de papá", "texto": "Si estás leyendo esto, ya te tocó a ti. Perdona que no pueda explicártelo en persona.", "imagen": "" },
         { "hablante": "Nota de papá", "texto": "Primero te explicaré qué debes hacer.", "imagen": "" },
-        { "hablante": "Nota de papá", "texto": "Debes mantener el funcionamiento del ascensor (MANTENIMIENTO). Es importante: si lo dejas estar, el ascensor ya no va a arrancar.", "imagen": "icono_mantenimiento" },
-        { "hablante": "Nota de papá", "texto": "También debes mantenerlo limpio (LIMPIEZA). Si no, la gente lo ve como un basurero y empieza a ensuciar más.", "imagen": "icono_limpieza" },
-        { "hablante": "Nota de papá", "texto": "Pero recuerda usar bien el ascensor (POPULARIDAD). Si juegas con él, la gente ya no lo va a tomar, se empieza a correr la voz de que es un mal ascensor y al final nadie viene a tomarlo.", "imagen": "icono_popularidad" }
+        { "hablante": "Nota de papá", "texto": "Debes mantener el funcionamiento del ascensor {icono_mantenimiento}. Es importante: si lo dejas estar, el ascensor ya no va a arrancar.", "imagen": "icono_mantenimiento" },
+        { "hablante": "Nota de papá", "texto": "También debes mantenerlo limpio {icono_limpieza}. Si no, la gente lo ve como un basurero y empieza a ensuciar más.", "imagen": "icono_limpieza" },
+        { "hablante": "Nota de papá", "texto": "Pero recuerda usar bien el ascensor. Si juegas con él, la gente ya no lo va a tomar, se empieza a correr la voz de que es un mal ascensor y al final nadie viene a tomarlo.", "imagen": "" },
+        { "hablante": "Nota de papá", "texto": "Y no lo llenes de más: cada cabina lleva como máximo 5 personas {icono_usuario}. Ahí puedes ver cuántas van subiendo.", "imagen": "" }
       ]
     },
     {

@@ -66,7 +66,7 @@ public class DirectorEventos : MonoBehaviour
         if (eventManager == null) eventManager = FindAnyObjectByType<EventManager>();
         if (clockManager == null) clockManager = FindAnyObjectByType<ClockManager>();
         if (procesoPartida == null) procesoPartida = ProcesoPartida.Instance;
-        if (procesoPartida == null) procesoPartida = FindFirstObjectByType<ProcesoPartida>();
+        if (procesoPartida == null) procesoPartida = FindAnyObjectByType<ProcesoPartida>();
 
         if (procesoPartida != null)
         {

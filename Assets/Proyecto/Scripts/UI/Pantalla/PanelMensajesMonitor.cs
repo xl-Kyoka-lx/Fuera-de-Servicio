@@ -22,6 +22,16 @@ public class PanelMensajesMonitor : MonoBehaviour
 
         if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup != null) canvasGroup.alpha = 1f;
+
+        // Achica la letra lo necesario para que el mensaje quepa en la pantalla de la tele (nunca la agranda).
+        if (textoMensaje != null && !textoMensaje.enableAutoSizing)
+        {
+            float tam = textoMensaje.fontSize;
+            textoMensaje.enableAutoSizing = true;
+            textoMensaje.fontSizeMax = tam;
+            textoMensaje.fontSizeMin = Mathf.Max(8f, tam * 0.4f);
+            textoMensaje.textWrappingMode = TextWrappingModes.Normal;
+        }
     }
 
     private void OnDestroy()

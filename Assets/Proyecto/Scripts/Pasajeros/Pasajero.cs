@@ -104,6 +104,20 @@ public class Pasajero : MonoBehaviour
     [Tooltip("Hacia dónde mira el dibujo original. Al caminar se da vuelta (espejo) para mirar hacia donde va")]
     public bool spriteMiraALaDerecha = true;
 
+    [Header("=== ENTRAR Y SALIR DE LA CABINA ===")]
+    [Tooltip("Al subir camina hasta la puerta por detrás de la cabina y se desvanece; al bajar sale caminando de detrás de ella. Desmarcado = el 'pop' de antes")]
+    public bool caminarAlEntrarYSalir = true;
+    [Tooltip("Sorting Layer que usa desde que toca la cabina hasta que sale de ella (la misma de la cabina). Vacío = no cambia de capa")]
+    public string capaDetrasDeCabina = "Ascensor";
+    [Tooltip("Order in Layer dentro de esa capa: menor que la cabina (0) para quedar detrás de ella. Fuera de la cabina usa su capa normal (Pasajeros), delante de las rejas")]
+    public int ordenDetrasDeCabina = -1;
+    [Tooltip("Segundos que tarda en desvanecerse al entrar y en aparecer al salir")]
+    public float duracionFundido = 0.25f;
+    [Tooltip("Sorting Layer que usa siempre fuera de la cabina (delante de las rejas). Se fuerza desde el código, así no importa lo que tenga el prefab")]
+    public string capaNormal = "Pasajeros";
+    [Tooltip("Order in Layer fuera de la cabina")]
+    public int ordenNormal = 0;
+
     public void MarcarBondadoso(PasajeroBondadosoData datos)
     {
         datosBondadoso = datos;
@@ -124,6 +138,7 @@ public class Pasajero : MonoBehaviour
         ActualizarEmocion();
 
         escalaOriginal = transform.localScale;
+        AplicarCapaNormal();
 
         if (!conPop)
         {
@@ -228,13 +243,17 @@ public class Pasajero : MonoBehaviour
         enTransito = false;
     }
 
+    // true mientras camina hacia la cabina: ya cuenta como pasajero de la cabina.
+    private bool anotadoEnCabina = false;
+
     public void Retirarse(Vector3 salida, float velocidad)
     {
-        if (!EstaAfuera) return;
+        if (!EstaAfuera || anotadoEnCabina) return;
 
         StopAllCoroutines();
         tieneDestino = false;
         transform.localScale = escalaOriginal;
+        PonerDelanteDeCabina();
         estado = EstadoPasajero.Retirandose;
         salida.z = transform.position.z;
         StartCoroutine(SecuenciaRetirarse(salida, velocidad));
@@ -335,15 +354,22 @@ public class Pasajero : MonoBehaviour
             }
         }
 
-        yield return StartCoroutine(PopYDesaparecer());
-
+        // Se anota en la cabina ANTES de caminar hacia ella, así el contador de pasajeros
+        // sube al instante y no cuando termina la animación.
         puertaCerrada = ProcesoPartida.Instance != null && ProcesoPartida.Instance.PuertaCerrada(ascensorIndex);
         if (puertaCerrada || !ascensorManager.IntentarSubirPasajero(ascensorIndex, this))
         {
-            transform.localScale = escalaOriginal;
             estado = EstadoPasajero.EsperandoEnAnden;
             yield break;
         }
+        anotadoEnCabina = true;
+
+        float velocidadCaminar = velocidadFila > 0f ? velocidadFila : 1f;
+
+        if (caminarAlEntrarYSalir) yield return StartCoroutine(CaminarDentroDeCabina(velocidadCaminar));
+        else yield return StartCoroutine(PopYDesaparecer());
+
+        anotadoEnCabina = false;
 
         estado = EstadoPasajero.DentroDelAscensor;
 
@@ -397,6 +423,125 @@ public class Pasajero : MonoBehaviour
         }
     }
 
+    // Distancia (en X) entre el centro del pasajero y el de la cabina a la que recién se tocan.
+    private float DistanciaDeContacto()
+    {
+        float medioCabina = 0.5f;
+        var asc = ascensorManager.ascensores[ascensorIndex];
+        if (asc.ascensorTransform != null)
+        {
+            var srCabina = asc.ascensorTransform.GetComponent<SpriteRenderer>();
+            if (srCabina != null) medioCabina = srCabina.bounds.extents.x;
+        }
+        var sr = GetComponent<SpriteRenderer>();
+        return medioCabina + (sr != null ? sr.bounds.extents.x : 0f);
+    }
+
+    // Camina por delante de todo (rejas incluidas) hasta tocar la cabina; desde ahí pasa por detrás
+    // de ella, como si entrara, llega al centro y se desvanece.
+    private IEnumerator CaminarDentroDeCabina(float velocidad)
+    {
+        var asc = ascensorManager.ascensores[ascensorIndex];
+        Vector3 puerta = transform.position;
+        if (asc.ascensorTransform != null) puerta.x = asc.ascensorTransform.position.x;
+
+        float contacto = DistanciaDeContacto();
+        bool adentro = false;
+        MirarHacia(puerta.x - transform.position.x);
+
+        while (true)
+        {
+            if (!adentro && Mathf.Abs(transform.position.x - puerta.x) <= contacto)
+            {
+                PonerDetrasDeCabina();
+                adentro = true;
+            }
+            if ((transform.position - puerta).sqrMagnitude <= 0.000001f) break;
+
+            transform.position = Vector3.MoveTowards(transform.position, puerta, velocidad * Time.deltaTime);
+            yield return null;
+        }
+
+        float t = 0f;
+        while (t < duracionFundido)
+        {
+            t += Time.deltaTime;
+            CambiarAlfa(1f - Mathf.Clamp01(t / duracionFundido));
+            yield return null;
+        }
+        CambiarAlfa(0f);
+    }
+
+    // Aparece detrás de la cabina y camina hacia la salida hasta asomarse por el costado.
+    private IEnumerator SalirDeCabina(Vector3 puerta, Vector3 salida, float velocidad)
+    {
+        PonerDetrasDeCabina();
+        CambiarAlfa(0f);
+
+        float distanciaParaSalir = DistanciaDeContacto();
+
+        float t = 0f;
+        while (true)
+        {
+            t += Time.deltaTime;
+            CambiarAlfa(Mathf.Clamp01(t / Mathf.Max(0.01f, duracionFundido)));
+            transform.position = Vector3.MoveTowards(transform.position, salida, velocidad * Time.deltaTime);
+
+            bool yaSalio = Mathf.Abs(transform.position.x - puerta.x) >= distanciaParaSalir;
+            bool llego = (transform.position - salida).sqrMagnitude < 0.000001f;
+            if ((yaSalio && t >= duracionFundido) || llego) break;
+            yield return null;
+        }
+
+        PonerDelanteDeCabina();
+    }
+
+    private void PonerDetrasDeCabina()
+    {
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null || string.IsNullOrEmpty(capaDetrasDeCabina)) return;
+
+        sr.sortingLayerName = capaDetrasDeCabina;
+        sr.sortingOrder = ordenDetrasDeCabina;
+
+        if (puntoEmoji != null)
+        {
+            var srHijo = puntoEmoji.GetComponent<SpriteRenderer>();
+            if (srHijo != null) srHijo.enabled = false;
+        }
+    }
+
+    private void PonerDelanteDeCabina()
+    {
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+        CambiarAlfa(1f);
+        AplicarCapaNormal();
+
+        if (puntoEmoji != null)
+        {
+            var srHijo = puntoEmoji.GetComponent<SpriteRenderer>();
+            if (srHijo != null) srHijo.enabled = true;
+        }
+    }
+
+    private void AplicarCapaNormal()
+    {
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null || string.IsNullOrEmpty(capaNormal)) return;
+        sr.sortingLayerName = capaNormal;
+        sr.sortingOrder = ordenNormal;
+    }
+
+    private void CambiarAlfa(float alfa)
+    {
+        var sr = GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+        var c = sr.color;
+        c.a = alfa;
+        sr.color = c;
+    }
+
     private IEnumerator EfectoPop()
     {
         float timer = 0f;
@@ -445,7 +590,7 @@ public class Pasajero : MonoBehaviour
         posicionSalida.z = transform.position.z;
         transform.position = puerta;
         escalaOriginal = escalaLlegada;
-        transform.localScale = Vector3.zero;
+        transform.localScale = caminarAlEntrarYSalir ? escalaOriginal : Vector3.zero;
 
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.enabled = true;
@@ -458,7 +603,8 @@ public class Pasajero : MonoBehaviour
 
         MirarHacia(posicionSalida.x - puerta.x);
 
-        yield return StartCoroutine(EfectoPop());
+        if (caminarAlEntrarYSalir) yield return StartCoroutine(SalirDeCabina(puerta, posicionSalida, velocidad));
+        else yield return StartCoroutine(EfectoPop());
 
         if (GameManager.Instance != null)
             GameManager.Instance.PasajeroCompleto();

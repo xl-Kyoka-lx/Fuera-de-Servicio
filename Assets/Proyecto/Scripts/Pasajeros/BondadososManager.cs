@@ -114,7 +114,7 @@ public class BondadososManager : MonoBehaviour
     private void Start()
     {
         if (ascensorManager == null)
-            ascensorManager = FindFirstObjectByType<AscensorManager>();
+            ascensorManager = FindAnyObjectByType<AscensorManager>();
     }
 
     private void OnDestroy()
@@ -561,7 +561,11 @@ public class BondadososManager : MonoBehaviour
                     hablante = "Tú";
             }
 
-            lineas.Add(new LineaDialogo { hablante = hablante, texto = contenido, imagen = "" });
+            // El retrato se busca por el nombre del pasajero (p. ej. "Delilah y su papá"), aunque la línea
+            // la diga "Delilah:" o "Papá:". Si habla el jugador ("Tú") no se muestra retrato.
+            string imagen = hablante == "Tú" ? "" : d.nombre;
+
+            lineas.Add(new LineaDialogo { hablante = hablante, texto = contenido, imagen = imagen });
         }
 
         return lineas;

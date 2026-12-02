@@ -87,9 +87,9 @@ public class TutorialManager : MonoBehaviour
         }
 
         if (procesoPartida == null) procesoPartida = ProcesoPartida.Instance;
-        if (procesoPartida == null) procesoPartida = FindFirstObjectByType<ProcesoPartida>();
+        if (procesoPartida == null) procesoPartida = FindAnyObjectByType<ProcesoPartida>();
         if (bondadosos == null) bondadosos = BondadososManager.Instance;
-        if (bondadosos == null) bondadosos = FindFirstObjectByType<BondadososManager>();
+        if (bondadosos == null) bondadosos = FindAnyObjectByType<BondadososManager>();
 
         ViajeBloqueado = true;
         EnCurso = true;

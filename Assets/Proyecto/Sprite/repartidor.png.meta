@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 934c02c6abce6564889edcd3f927da6f
+guid: 2baa444c8046f4f4aa6cffccbd0e8015
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7382046267998850358
-    second: WhatsApp Image 2026-09-11 at 22.32.56 (1)_0
+      213: -7967837888290613934
+    second: repartidor_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,17 +98,43 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WhatsApp Image 2026-09-11 at 22.32.56 (1)_0
+      name: repartidor_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 8
         y: 0
-        width: 1600
-        height: 873
+        width: 1421
+        height: 1605
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 63dc19f08fb427660800000000000000
-      internalID: 7382046267998850358
+      spriteID: 2551a80f7ad8c6190800000000000000
+      internalID: -7967837888290613934
       vertices: []
       indices: 
       edges: []
@@ -137,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      WhatsApp Image 2026-09-11 at 22.32.56 (1)_0: 7382046267998850358
+      repartidor_0: -7967837888290613934
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

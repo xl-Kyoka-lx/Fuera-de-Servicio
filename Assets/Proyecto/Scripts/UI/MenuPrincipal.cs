@@ -72,6 +72,18 @@ public class MenuPrincipal : MonoBehaviour
             return;
         }
 
+        // Si se volvió al menú desde la pausa, el GameManager sigue vivo con el día a medias
+        // (dinero, limpieza, etc. de ese día). Se vuelve a lo guardado al final de la última noche,
+        // para que salir al menú y continuar no sirva para repetir el día quedándose con lo ganado.
+        if (GameManager.Instance != null && GameManager.Instance.GameData != null)
+        {
+            var gm = GameManager.Instance;
+            gm.GameData.ResetData();
+            if (gm.ResumenDia != null) gm.ResumenDia.Resetear();
+            GuardadoPartida.Cargar(gm.GameData, gm.ResumenDia);
+            gm.GameData.FijarValoresDelDia();
+        }
+
         SceneManager.LoadScene(nombreEscenaDia);
     }
 

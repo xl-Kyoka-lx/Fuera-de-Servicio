@@ -119,7 +119,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 40, y: 78.81773}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -141,6 +141,7 @@ MonoBehaviour:
   tiempoAntesDeSubir: 1
   tiempoAntesDeBajar: 1
   felicidad: 19
+  variacionFelicidad: 25
   emocionActual: 2
   emojiFelizPrefab: {fileID: 232212805806073813, guid: e1bab8d1a6253bd40bade1cc1b7270b6, type: 3}
   emojiEnojadoPrefab: {fileID: 7324404985120330988, guid: 9557018be6a1da149ae9979d397c7e97, type: 3}
@@ -150,3 +151,8 @@ MonoBehaviour:
   intervaloEmojiMax: 3
   estado: 0
   rol: 0
+  viajaGratis: 0
+  spriteMiraALaDerecha: 1
+  intervaloEmojiEspera: 3
+  colorPago: {r: 0.4, g: 1, b: 0.4, a: 1}
+  colorSinPago: {r: 1, g: 0.4, b: 0.4, a: 1}

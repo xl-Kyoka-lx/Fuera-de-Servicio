@@ -26,6 +26,20 @@ public class PanelAccion : MonoBehaviour
 
         if (panelContenedor != null)
             panelContenedor.SetActive(true);
+
+        AjustarAlCuadro(textoAccion);
+        AjustarAlCuadro(textoTiempo);
+    }
+
+    // Achica la letra lo necesario para que el texto quepa en su cuadro (nunca la agranda).
+    private static void AjustarAlCuadro(TextMeshProUGUI t)
+    {
+        if (t == null || t.enableAutoSizing) return;
+        float tam = t.fontSize;
+        t.enableAutoSizing = true;
+        t.fontSizeMax = tam;
+        t.fontSizeMin = Mathf.Max(8f, tam * 0.4f);
+        t.textWrappingMode = TextWrappingModes.Normal;
     }
 
     private void OnDestroy()

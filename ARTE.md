@@ -125,6 +125,17 @@ El `DialogoManager` (en EscenaDia) tiene una lista **Retratos**: nombre del pers
 sprite. Para un personaje nuevo, añade una fila con el nombre tal como aparece en el JSON
 de diálogos (campo `hablante` o `imagen`).
 
+## Iconos dentro del texto de los diálogos
+
+En los JSON de diálogos se puede escribir `{icono_limpieza}` (o cualquier `{icono_algo}`) y se
+muestra el icono en medio del texto. Cada icono necesita un **Sprite Asset** de TextMeshPro:
+
+1. Crea la carpeta `Assets/TextMesh Pro/Resources/Sprite Assets/` (solo la primera vez).
+2. Clic derecho en la imagen del icono → **Create → TextMeshPro → Sprite Asset**.
+3. Muévelo a esa carpeta y renómbralo igual que en el texto, por ejemplo `icono_limpieza`.
+
+Si falta el Sprite Asset, el icono simplemente no aparece (no da error).
+
 ## Consejos de formato
 
 - PNG con fondo transparente para personajes, objetos y UI.

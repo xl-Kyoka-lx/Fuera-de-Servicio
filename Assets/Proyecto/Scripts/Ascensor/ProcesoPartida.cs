@@ -93,8 +93,8 @@ public class ProcesoPartida : MonoBehaviour
         Instance = this;
 
         if (ascensorManager == null) ascensorManager = GetComponent<AscensorManager>();
-        if (ascensorManager == null) ascensorManager = FindFirstObjectByType<AscensorManager>();
-        if (director == null) director = FindFirstObjectByType<DirectorEventos>();
+        if (ascensorManager == null) ascensorManager = FindAnyObjectByType<AscensorManager>();
+        if (director == null) director = FindAnyObjectByType<DirectorEventos>();
 
         controls = new AscensorControls();
         Controles.Aplicar(controls.asset);

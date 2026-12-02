@@ -36,7 +36,7 @@ public class EventoEstadoManager : MonoBehaviour
     private void Awake()
     {
         if (ascensorManager == null)
-            ascensorManager = FindFirstObjectByType<AscensorManager>();
+            ascensorManager = FindAnyObjectByType<AscensorManager>();
     }
 
     public bool HayEventoEnCurso => eventoEnCurso;

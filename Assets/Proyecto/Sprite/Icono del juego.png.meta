@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 66f0445ef75e60e47934072606d98989
+guid: f9dde84b127683e4093e2660d50966f3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2286112811048870025
-    second: WhatsApp Image 2026-09-11 at 22.32.56 (2)_0
+      213: -4238219094156643875
+    second: Icono del juego_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,17 +98,43 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WhatsApp Image 2026-09-11 at 22.32.56 (2)_0
+      name: Icono del juego_0
       rect:
         serializedVersion: 2
-        x: 111
+        x: 24
         y: 0
-        width: 1489
-        height: 985
+        width: 963
+        height: 1014
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 77f56fcb2881640e0800000000000000
-      internalID: -2286112811048870025
+      spriteID: dd1f38c5032de25c0800000000000000
+      internalID: -4238219094156643875
       vertices: []
       indices: 
       edges: []
@@ -137,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      WhatsApp Image 2026-09-11 at 22.32.56 (2)_0: -2286112811048870025
+      Icono del juego_0: -4238219094156643875
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

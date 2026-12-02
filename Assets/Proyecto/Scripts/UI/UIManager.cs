@@ -24,7 +24,7 @@ public class UIManager : MonoBehaviour
         gameData.OnDataChanged += ActualizarUI;
 
         if (ascensorManager == null)
-            ascensorManager = FindFirstObjectByType<AscensorManager>();
+            ascensorManager = FindAnyObjectByType<AscensorManager>();
         if (ascensorManager != null)
             ascensorManager.OnPasajerosCambiados += ActualizarUI;
 

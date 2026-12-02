@@ -94,6 +94,25 @@ public class DialogoManager : MonoBehaviour
         ValidarPlaceholders();
     }
 
+    private static readonly Dictionary<string, TMP_SpriteAsset> iconosCache = new Dictionary<string, TMP_SpriteAsset>();
+
+    private static TMP_SpriteAsset BuscarIcono(string nombre)
+    {
+        if (iconosCache.TryGetValue(nombre, out var asset) && asset != null) return asset;
+        string carpeta = TMP_Settings.defaultSpriteAssetPath ?? "Sprite Assets/";
+        asset = Resources.Load<TMP_SpriteAsset>(carpeta + nombre);
+        if (asset != null)
+        {
+            // Deja listas las tablas internas del icono; si no, TextMeshPro puede fallar al dibujarlo.
+            asset.UpdateLookupTables();
+            iconosCache[nombre] = asset;
+        }
+        return asset;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void LimpiarCacheIconos() => iconosCache.Clear();
+
     private void ValidarPlaceholders()
     {
         string[] validos = {
@@ -113,7 +132,12 @@ public class DialogoManager : MonoBehaviour
                 {
                     string clave = match.Groups[1].Value.Trim();
 
-                    if (System.Array.IndexOf(validos, clave) < 0)
+                    if (clave.StartsWith("icono_"))
+                    {
+                        if (BuscarIcono(clave) == null)
+                            Debug.LogWarning($"Falta el Sprite Asset '{clave}' (en Assets/TextMesh Pro/Resources/Sprite Assets/) para el diálogo '{dialogo.id}'. El icono no se mostrará.");
+                    }
+                    else if (System.Array.IndexOf(validos, clave) < 0)
                     {
                         Debug.LogWarning($"Placeholder desconocido '{{{clave}}}' en diálogo '{dialogo.id}'");
                     }
@@ -277,15 +301,29 @@ public class DialogoManager : MonoBehaviour
         escribiendo = true;
         esperandoInput = false;
 
-        for (int i = 0; i < textoCompleto.Length; i++)
+        // Se pone el texto entero y se van mostrando las letras de a una, así las etiquetas
+        // (iconos <sprite>, colores, etc.) nunca quedan cortadas a la mitad. Un icono cuenta como una letra.
+        textoContenido.text = textoCompleto;
+        textoContenido.maxVisibleCharacters = 0;
+        int total = ContarLetrasVisibles(textoCompleto);
+
+        for (int i = 1; i <= total; i++)
         {
-            textoContenido.text = textoCompleto.Substring(0, i + 1);
+            textoContenido.maxVisibleCharacters = i;
             yield return PausaManager.Esperar(segundosPorLetraForzados > 0f ? segundosPorLetraForzados : Configuracion.SegundosPorLetra);
         }
 
-        textoContenido.text = textoCompleto;
+        textoContenido.maxVisibleCharacters = int.MaxValue;
         corrutinaTipeo = null;
         TerminoDeEscribir();
+    }
+
+    // Letras que se van a ver: el texto sin etiquetas <...>, y cada icono <sprite> cuenta como una.
+    private static int ContarLetrasVisibles(string texto)
+    {
+        int iconos = System.Text.RegularExpressions.Regex.Matches(texto, @"<sprite[^>]*>").Count;
+        string sinEtiquetas = System.Text.RegularExpressions.Regex.Replace(texto, @"<[^>]*>", "");
+        return sinEtiquetas.Length + iconos;
     }
 
     private void TerminoDeEscribir()
@@ -323,6 +361,7 @@ public class DialogoManager : MonoBehaviour
 
             LineaDialogo linea = dialogoActual.lineas[indiceLineaActual];
             textoContenido.text = ReemplazarPlaceholders(linea.texto);
+            textoContenido.maxVisibleCharacters = int.MaxValue;
 
             TerminoDeEscribir();
             return;
@@ -487,6 +526,16 @@ public class DialogoManager : MonoBehaviour
     {
         texto = Controles.ReemplazarTeclas(texto);
 
+        // {icono_limpieza} → icono dentro del texto. Necesita un Sprite Asset de TextMeshPro llamado
+        // igual (icono_limpieza) en "Assets/TextMesh Pro/Resources/Sprite Assets/". Ver ARTE.md.
+        // Si el Sprite Asset no existe, se quita el código para que no se vea "<sprite=...>" en pantalla.
+        texto = System.Text.RegularExpressions.Regex.Replace(texto, @" ?\{(icono_[A-Za-z0-9_]+)\}", m =>
+        {
+            string nombre = m.Groups[1].Value;
+            if (BuscarIcono(nombre) == null) return "";
+            return (m.Value.StartsWith(" ") ? " " : "") + $"<sprite=\"{nombre}\" index=0>";
+        });
+
         if (GameManager.Instance == null || GameManager.Instance.ResumenDia == null)
         {
             Debug.LogWarning("⚠️ No hay ResumenDiaData disponible");
@@ -530,12 +579,19 @@ public class DialogoManager : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(nombre)) return null;
 
-        string buscado = nombre.Trim();
+        string buscado = NormalizarNombre(nombre);
         foreach (var r in retratos)
         {
-            if (r != null && r.sprite != null && string.Equals(r.nombre?.Trim(), buscado, System.StringComparison.OrdinalIgnoreCase))
+            if (r != null && r.sprite != null && NormalizarNombre(r.nombre) == buscado)
                 return r.sprite;
         }
         return null;
+    }
+
+    // "Don Luis", "don_luis" y "DON LUIS" cuentan como el mismo nombre.
+    private static string NormalizarNombre(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        return s.Replace("_", "").Replace(" ", "").Trim().ToLowerInvariant();
     }
 }
