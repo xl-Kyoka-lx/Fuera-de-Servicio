@@ -8,7 +8,8 @@ public class DirectorEventos : MonoBehaviour
         CualquierMomento,
         AlPulsarW,
         AlArrancar,
-        AlLlegar
+        AlLlegar,
+        AlCabinaLista
     }
 
     [Header("Referencias")]
@@ -72,6 +73,7 @@ public class DirectorEventos : MonoBehaviour
         {
             procesoPartida.OnWPulsada += AlPulsarW;
             procesoPartida.OnLlegada += AlLlegar;
+            procesoPartida.OnCabinaLista += AlCabinaLista;
         }
         else
         {
@@ -85,6 +87,7 @@ public class DirectorEventos : MonoBehaviour
         {
             procesoPartida.OnWPulsada -= AlPulsarW;
             procesoPartida.OnLlegada -= AlLlegar;
+            procesoPartida.OnCabinaLista -= AlCabinaLista;
         }
     }
 
@@ -153,6 +156,11 @@ public class DirectorEventos : MonoBehaviour
     {
         ventanaLlegada = true;
         llegadaListaDesde = Time.unscaledTime + pausaEntreEventosEnLlegada;
+    }
+
+    private void AlCabinaLista()
+    {
+        IntentarLanzarEnMomento(Momento.AlCabinaLista);
     }
 
     public bool IntentarEventoAlArrancar()
@@ -303,6 +311,7 @@ public class DirectorEventos : MonoBehaviour
             if (config.prefab.GetComponent<EventoPestillo>() != null) return Momento.AlPulsarW;
             if (config.prefab.GetComponent<EventoEngrase>() != null) return Momento.AlArrancar;
             if (config.prefab.GetComponent<EventoPuertaAtascada>() != null) return Momento.AlLlegar;
+            if (config.prefab.GetComponent<EventoTimbreInterferencia>() != null) return Momento.AlCabinaLista;
         }
 
         if (config.sistema == TipoSistema.Limpieza) return Momento.AlLlegar;

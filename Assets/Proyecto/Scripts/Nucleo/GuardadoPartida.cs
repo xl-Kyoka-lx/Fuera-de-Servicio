@@ -49,7 +49,32 @@ public static class GuardadoPartida
 
     private static string Ruta => Path.Combine(Application.persistentDataPath, "partida.json");
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // En el navegador (itch.io) no hay archivos de verdad: la partida se guarda en PlayerPrefs,
+    // que Unity guarda en el almacenamiento del navegador al llamar a PlayerPrefs.Save().
+    private const string ClaveWeb = "PartidaGuardada";
+
+    public static bool Existe => PlayerPrefs.HasKey(ClaveWeb);
+    private static string LeerTexto() => PlayerPrefs.GetString(ClaveWeb, "");
+    private static void EscribirTexto(string texto) { PlayerPrefs.SetString(ClaveWeb, texto); PlayerPrefs.Save(); }
+    private static void BorrarTexto() { PlayerPrefs.DeleteKey(ClaveWeb); PlayerPrefs.Save(); }
+#else
     public static bool Existe => File.Exists(Ruta);
+    private static string LeerTexto() => File.ReadAllText(Ruta);
+
+    private static void EscribirTexto(string texto)
+    {
+        string temporal = Ruta + ".tmp";
+        File.WriteAllText(temporal, texto);
+        if (File.Exists(Ruta)) File.Delete(Ruta);
+        File.Move(temporal, Ruta);
+    }
+
+    private static void BorrarTexto()
+    {
+        if (File.Exists(Ruta)) File.Delete(Ruta);
+    }
+#endif
 
     public static void Guardar(GameData d, ResumenDiaData resumen)
     {
@@ -81,12 +106,9 @@ public static class GuardadoPartida
 
         try
         {
-            string temporal = Ruta + ".tmp";
             string datos = JsonUtility.ToJson(p);
             var archivo = new Archivo { datos = datos, firma = Firmar(datos) };
-            File.WriteAllText(temporal, JsonUtility.ToJson(archivo));
-            if (File.Exists(Ruta)) File.Delete(Ruta);
-            File.Move(temporal, Ruta);
+            EscribirTexto(JsonUtility.ToJson(archivo));
         }
         catch (Exception e)
         {
@@ -101,7 +123,7 @@ public static class GuardadoPartida
         Partida p;
         try
         {
-            var archivo = JsonUtility.FromJson<Archivo>(File.ReadAllText(Ruta));
+            var archivo = JsonUtility.FromJson<Archivo>(LeerTexto());
             if (archivo == null || string.IsNullOrEmpty(archivo.datos) || archivo.firma != Firmar(archivo.datos))
             {
                 Debug.LogWarning("[Guardado] La partida guardada fue modificada o está dañada, se empieza de cero.");
@@ -151,7 +173,7 @@ public static class GuardadoPartida
     {
         try
         {
-            if (File.Exists(Ruta)) File.Delete(Ruta);
+            BorrarTexto();
         }
         catch (Exception e)
         {

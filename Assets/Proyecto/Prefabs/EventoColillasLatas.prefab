@@ -45,6 +45,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventoColillasLatas
   duracionMaxima: 10
+  indicadorRecoger: '*recoges basura*'
+  indicadorTerminar: '*la basura cae en la bolsa*'
   mensajeInicial: "\xA1Hay basura en la cabina!"
   mensajeInstruccion: "Haz clic en cada c\xEDrculo cuando el anillo lo alcance"
   colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
@@ -53,10 +55,12 @@ MonoBehaviour:
   escalaInicialAnillo: 3
   margenPantalla: 160
   tiempoInicial: 0.6
-  intervaloAparicion: 0.8
-  tiempoAproximacion: 1.5
-  ventanaAcierto: 0.25
-  ventanaFallo: 0.35
+  intervaloAparicion: 1
+  tiempoAproximacion: 0.4
+  ventanaAcierto: 0.3
+  ventanaFallo: 1
+  spriteDiscoArte: {fileID: 0}
+  spriteAnilloArte: {fileID: 0}
   colorDisco: {r: 0.34591186, g: 0.34591186, b: 0.34591186, a: 0.9}
   colorBorde: {r: 1, g: 1, b: 1, a: 1}
   colorAnillo: {r: 1, g: 1, b: 1, a: 1}

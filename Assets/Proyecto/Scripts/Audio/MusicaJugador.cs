@@ -42,9 +42,13 @@ public class MusicaJugador : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Registrar()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // En el navegador el jugador no tiene una carpeta donde poner canciones: no se usa.
+#else
         CrearCarpeta();
         SceneManager.sceneLoaded -= AlCargarEscena;
         SceneManager.sceneLoaded += AlCargarEscena;
+#endif
     }
 
     public static void CrearCarpeta()

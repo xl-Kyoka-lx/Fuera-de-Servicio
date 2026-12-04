@@ -238,14 +238,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EventoPoleaTrabada
   duracionMaxima: 10
   mensajeInicial: "\xA1La polea se trab\xF3!"
-  mensajeInstruccion: "Presiona {teclaAcelerar} al ritmo del brillo"
+  mensajeInstruccion: "Presiona {teclaAcelerar} en cada brillo"
   colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  periodo: 1
-  tolerancia: 0.3
-  anchoBrillo: 0.35
-  aciertosRequeridos: 5
-  erroresMaximos: 3
-  tiempoLimite: 15
+  tolerancia: 0.12
+  anchoBrillo: 0.25
+  erroresMaximos: 4
+  tiempoLimite: 20
   overlay: {fileID: 7847746345194696431}
   alphaOscuro: 0.85
   detenerTiempo: 1

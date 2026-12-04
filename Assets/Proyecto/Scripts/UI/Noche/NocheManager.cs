@@ -28,11 +28,14 @@ public class NocheManager : MonoBehaviour
         if (botonTienda != null)
             botonTienda.onClick.AddListener(OnTienda);
 
+        // Solo se conecta por código el botón creado aquí: el de la escena ya tiene OnLimpiar
+        // en su On Click del Inspector, y conectarlo otra vez lo ejecutaba dos veces por clic.
         if (botonLimpiar == null && botonTienda != null)
+        {
             botonLimpiar = CrearBotonLimpiar();
-
-        if (botonLimpiar != null)
-            botonLimpiar.onClick.AddListener(OnLimpiar);
+            if (botonLimpiar != null)
+                botonLimpiar.onClick.AddListener(OnLimpiar);
+        }
 
         if (botonContinuar != null)
             botonContinuar.onClick.AddListener(OnContinuar);

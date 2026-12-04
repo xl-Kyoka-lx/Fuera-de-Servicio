@@ -217,6 +217,12 @@ public static class Configuracion
 
     private static void IniciarPantalla()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // En el navegador el juego siempre empieza dentro de la página (el navegador no deja
+        // abrir pantalla completa sin que el jugador haga clic), y el tamaño lo pone la página.
+        ModoPantalla = 0;
+        Resolucion = ResolucionMasCercana(Screen.width, Screen.height);
+#else
         if (PlayerPrefs.HasKey(ClaveModoPantalla))
         {
             Resolucion = Mathf.Clamp(PlayerPrefs.GetInt(ClaveResolucion, 2), 0, Resoluciones.Length - 1);
@@ -232,6 +238,7 @@ public static class Configuracion
             default: ModoPantalla = 2; break;
         }
         Resolucion = ResolucionMasCercana(Screen.width, Screen.height);
+#endif
     }
 
     private static int ResolucionMasCercana(int ancho, int alto)
@@ -250,6 +257,10 @@ public static class Configuracion
     {
         var modo = ModosPantalla[ModoPantalla];
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // En el navegador solo se puede pedir pantalla completa o volver a la página; la resolución la decide la página.
+        Screen.fullScreen = modo != FullScreenMode.Windowed;
+#else
         if (modo == FullScreenMode.Windowed)
         {
             var r = Resoluciones[Resolucion];
@@ -262,6 +273,7 @@ public static class Configuracion
             if (ancho <= 0 || alto <= 0) { ancho = Screen.currentResolution.width; alto = Screen.currentResolution.height; }
             Screen.SetResolution(ancho, alto, modo);
         }
+#endif
     }
 
     public static void CambiarResolucion(int paso)

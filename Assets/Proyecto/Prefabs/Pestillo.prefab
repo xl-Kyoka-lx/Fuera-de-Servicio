@@ -45,16 +45,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventoPestillo
   duracionMaxima: 10
+  indicadorAcierto: '*clack: el pestillo calza*'
+  indicadorFallo: '*clack-clack: el pestillo rebota*'
   mensajeInicial: "\xA1El pestillo de la puerta se trab\xF3!"
   mensajeInstruccion: "Presiona {teclaAcelerar} cuando el anillo llegue al c\xEDrculo"
   colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   radioCirculo: 110
   escalaInicialAnillo: 3
   tiempoInicial: 0.6
-  tiempoAproximacion: 2
-  ventanaAcierto: 0.4
-  ventanaFallo: 0.9
+  tiempoAproximacion: 0.5
+  ventanaAcierto: 0.01
+  ventanaFallo: 2
+  repetirHastaAcertar: 1
   intentosMaximos: 1
+  spriteDiscoArte: {fileID: 0}
+  spriteAnilloArte: {fileID: 0}
   colorDisco: {r: 0.34509805, g: 0.34509805, b: 0.34509805, a: 0.9}
   colorBorde: {r: 1, g: 1, b: 1, a: 1}
   colorAnillo: {r: 1, g: 1, b: 1, a: 1}
