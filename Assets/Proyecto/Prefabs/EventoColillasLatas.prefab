@@ -55,8 +55,9 @@ MonoBehaviour:
   escalaInicialAnillo: 3
   margenPantalla: 160
   tiempoInicial: 0.6
-  intervaloAparicion: 1
-  tiempoAproximacion: 0.4
+  tiempoAproximacion: 0.5
+  mostrarSiguienteEn: 0.5
+  opacidadVistaPrevia: 0.4
   ventanaAcierto: 0.3
   ventanaFallo: 1
   spriteDiscoArte: {fileID: 0}

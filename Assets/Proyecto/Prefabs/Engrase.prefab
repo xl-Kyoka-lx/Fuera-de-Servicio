@@ -224,6 +224,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventoEngrase
   duracionMaxima: 10
+  indicadorEngrasando: '*la grasa chorrea sobre la polea*'
   mensajeInicial: "\xA1Sobrecalentamiento! Falta grasa en la polea"
   mensajeInstruccion: "Mant\xE9n {teclaAcelerar} para subir el cuadrado y sigue la l\xEDnea"
   colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
@@ -234,11 +235,11 @@ MonoBehaviour:
   colorSinContacto: {r: 1, g: 1, b: 1, a: 1}
   colorConContacto: {r: 0, g: 1, b: 0, a: 1}
   tiempoObjetivo: 5
-  tiempoLimite: 20
+  tiempoLimite: 15
   aceleracionSubida: 1000
   gravedad: 1400
   velocidadMaxima: 350
-  velocidadLinea: 150
+  velocidadLinea: 200
   cambioDestinoMax: 2
   detenerTiempo: 1
   bonoSiResuelve: 20

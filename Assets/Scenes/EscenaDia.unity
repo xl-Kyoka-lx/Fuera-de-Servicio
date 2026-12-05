@@ -9820,6 +9820,14 @@ MonoBehaviour:
     requiereAscensorLejos: 0
     sistema: 0
     condicionAscensor: 1
+  - nombre: timbre
+    prefab: {fileID: 4720596315847219311, guid: 12f910f50b36478986ee3dde794cfee8, type: 3}
+    peso: 0.495
+    requiereAscensorDetenido: 0
+    requiereAscensorCerca: 0
+    requiereAscensorLejos: 0
+    sistema: 2
+    condicionAscensor: 1
   ascensorManager: {fileID: 1164373271}
   debugLogs: 1
 --- !u!1 &1053299687
@@ -15846,7 +15854,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0708dd9161791b4798955ee12501894, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EstadisticasDePrueba
-  establecerEstadisticasDePrueba: 0
+  establecerEstadisticasDePrueba: 1
   dineroActual: 0
   popularidadActual: 0
   mantenimientoActual: 0

@@ -237,11 +237,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventoPoleaTrabada
   duracionMaxima: 10
+  indicadorTrabada: '*chirrido de la polea, el ascensor frena de golpe*'
+  indicadorLiberada: '*la polea vuelve a girar*'
   mensajeInicial: "\xA1La polea se trab\xF3!"
-  mensajeInstruccion: "Presiona {teclaAcelerar} en cada brillo"
+  mensajeInstruccion: Presiona {teclaAcelerar} en cada brillo
   colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  periodoInicial: 1.2
+  periodoFinal: 0.6
   tolerancia: 0.12
   anchoBrillo: 0.25
+  probabilidadSaltarBrillo: 0.2
+  pulsosSegurosAlInicio: 3
+  rachaRequerida: 6
+  rachaPerdidaPorError: 2
+  rachaPerdidaPorBrilloPerdido: 1
   erroresMaximos: 4
   tiempoLimite: 20
   overlay: {fileID: 7847746345194696431}

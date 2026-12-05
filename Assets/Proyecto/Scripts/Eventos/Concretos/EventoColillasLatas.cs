@@ -3,6 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
+// Colillas y latas: círculos con un anillo que se cierra; hay que hacer clic cuando el anillo llega al círculo.
+// Solo hay un círculo activo a la vez. Cuando su anillo va por la mitad, aparece el siguiente como vista previa
+// (se ve dónde estará, pero sin anillo y sin poder hacerle clic). El siguiente se activa recién cuando el jugador
+// hace clic en el actual, acierte o falle (o cuando el actual se pasa de tiempo).
 public class EventoColillasLatas : EventoBase
 {
     protected override bool CausadoPorLaGente => true;
@@ -28,10 +32,12 @@ public class EventoColillasLatas : EventoBase
     [Header("Ritmo")]
     [Tooltip("Segundos antes de que aparezca el primer círculo")]
     public float tiempoInicial = 0.6f;
-    [Tooltip("Segundos entre la aparición de un círculo y el siguiente")]
-    public float intervaloAparicion = 0.8f;
     [Tooltip("Segundos que tarda el anillo en llegar al círculo")]
     public float tiempoAproximacion = 1.3f;
+    [Tooltip("En qué parte del recorrido del anillo aparece la vista previa del siguiente (0.5 = a la mitad)")]
+    [Range(0f, 1f)] public float mostrarSiguienteEn = 0.5f;
+    [Tooltip("Qué tan visible es la vista previa del siguiente círculo (0 = invisible, 1 = igual que el activo)")]
+    [Range(0f, 1f)] public float opacidadVistaPrevia = 0.4f;
 
     [Header("Margen de acierto (segundos)")]
     [Tooltip("Antes o después del momento exacto, el clic cuenta como acierto")]
@@ -65,6 +71,8 @@ public class EventoColillasLatas : EventoBase
     [Header("UI")]
     public int ordenCanvas = 100;
 
+    private enum EstadoCirculo { VistaPrevia, Activo, Resuelto }
+
     private class CirculoOsu
     {
         public RectTransform raiz;
@@ -72,9 +80,10 @@ public class EventoColillasLatas : EventoBase
         public Image disco;
         public RectTransform anillo;
         public Vector2 pos;
+        public EstadoCirculo estado;
         public float spawn;
+        public float activacion;
         public float llegada;
-        public bool resuelto;
         public float tResuelto;
     }
 
@@ -84,6 +93,9 @@ public class EventoColillasLatas : EventoBase
     private Sprite spriteAnillo;
     private Texture2D texDisco;
     private Texture2D texAnillo;
+
+    private CirculoOsu activo;
+    private CirculoOsu siguiente;
 
     private float t = 0f;
     private int generados = 0;
@@ -122,6 +134,8 @@ public class EventoColillasLatas : EventoBase
         resueltos = 0;
         aciertos = 0;
         fallos = 0;
+        activo = null;
+        siguiente = null;
         minijuegoActivo = true;
 
         if (detenerTiempo)
@@ -215,17 +229,19 @@ public class EventoColillasLatas : EventoBase
         rt.pivot = new Vector2(0.5f, 0.5f);
     }
 
-    private void GenerarCirculo()
+    // Crea un círculo en vista previa: se ve dónde estará, sin anillo y sin poder hacerle clic.
+    private CirculoOsu GenerarCirculo()
     {
         CirculoOsu c = new CirculoOsu();
         c.pos = ElegirPosicion();
         c.spawn = t;
-        c.llegada = t + tiempoAproximacion;
+        c.estado = EstadoCirculo.VistaPrevia;
 
         float diametro = radioPx * 2f;
 
         GameObject raizGO = new GameObject("Circulo", typeof(RectTransform), typeof(CanvasGroup));
         raizGO.transform.SetParent(contenedor, false);
+        raizGO.transform.SetAsFirstSibling(); // el activo queda encima de la vista previa
         c.raiz = raizGO.GetComponent<RectTransform>();
         c.raiz.anchorMin = c.raiz.anchorMax = new Vector2(0.5f, 0.5f);
         c.raiz.pivot = new Vector2(0.5f, 0.5f);
@@ -236,16 +252,25 @@ public class EventoColillasLatas : EventoBase
         c.grupo.blocksRaycasts = false;
         c.grupo.interactable = false;
 
-        Image disco = CrearImagen("Disco", c.raiz, spriteDisco, colorDisco, diametro);
-        c.disco = disco;
-
+        c.disco = CrearImagen("Disco", c.raiz, spriteDisco, colorDisco, diametro);
         CrearImagen("Borde", c.raiz, spriteAnillo, colorBorde, diametro);
-
-        Image anillo = CrearImagen("Anillo", c.raiz, spriteAnillo, colorAnillo, diametro * escalaInicialAnillo);
-        c.anillo = anillo.rectTransform;
+        c.anillo = CrearImagen("Anillo", c.raiz, spriteAnillo, colorAnillo, diametro * escalaInicialAnillo).rectTransform;
+        c.anillo.gameObject.SetActive(false);
 
         circulos.Add(c);
         generados++;
+        return c;
+    }
+
+    // El anillo empieza a cerrarse desde ahora y el círculo ya se puede clickear.
+    private void Activar(CirculoOsu c)
+    {
+        c.estado = EstadoCirculo.Activo;
+        c.activacion = t;
+        c.llegada = t + tiempoAproximacion;
+        c.anillo.gameObject.SetActive(true);
+        c.raiz.SetAsLastSibling();
+        activo = c;
     }
 
     private Image CrearImagen(string nombre, RectTransform padre, Sprite sprite, Color color, float tam)
@@ -286,7 +311,7 @@ public class EventoColillasLatas : EventoBase
             bool libre = true;
             foreach (CirculoOsu otro in circulos)
             {
-                if (otro.resuelto) continue;
+                if (otro.estado == EstadoCirculo.Resuelto) continue;
                 if (Vector2.Distance(candidata, otro.pos) < separacionMin)
                 {
                     libre = false;
@@ -316,8 +341,17 @@ public class EventoColillasLatas : EventoBase
             return;
         }
 
-        while (generados < numeroCirculos && t >= tiempoInicial + generados * intervaloAparicion)
-            GenerarCirculo();
+        // El primero aparece y se activa de inmediato.
+        if (generados == 0 && t >= tiempoInicial)
+            Activar(GenerarCirculo());
+
+        // Vista previa del siguiente cuando el anillo del activo va por la mitad.
+        if (activo != null && siguiente == null && generados < numeroCirculos)
+        {
+            float progreso = (t - activo.activacion) / tiempoAproximacion;
+            if (progreso >= mostrarSiguienteEn)
+                siguiente = GenerarCirculo();
+        }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             ProcesarClic();
@@ -332,66 +366,65 @@ public class EventoColillasLatas : EventoBase
         for (int i = circulos.Count - 1; i >= 0; i--)
         {
             CirculoOsu c = circulos[i];
+            float fadeIn = Mathf.Clamp01((t - c.spawn) / DURACION_FADE_IN);
 
-            if (!c.resuelto)
+            switch (c.estado)
             {
-                float edad = t - c.spawn;
-                float progreso = Mathf.Clamp01(edad / tiempoAproximacion);
-                float escala = Mathf.Lerp(escalaInicialAnillo, 1f, progreso);
+                case EstadoCirculo.VistaPrevia:
+                    c.grupo.alpha = fadeIn * opacidadVistaPrevia;
+                    break;
 
-                c.anillo.sizeDelta = new Vector2(diametro * escala, diametro * escala);
-                c.grupo.alpha = Mathf.Clamp01(edad / DURACION_FADE_IN);
+                case EstadoCirculo.Activo:
+                    float progreso = Mathf.Clamp01((t - c.activacion) / tiempoAproximacion);
+                    float escala = Mathf.Lerp(escalaInicialAnillo, 1f, progreso);
+                    c.anillo.sizeDelta = new Vector2(diametro * escala, diametro * escala);
+                    c.grupo.alpha = fadeIn;
 
-                if (!terminando && t > c.llegada + ventanaAcierto)
-                    Resolver(c, false);
-            }
-            else
-            {
-                float f = (t - c.tResuelto) / DURACION_DESVANECER;
-                c.grupo.alpha = 1f - Mathf.Clamp01(f);
+                    // Se pasó de tiempo sin clic: cuenta como fallo.
+                    if (!terminando && t > c.llegada + ventanaAcierto)
+                        Resolver(c, false);
+                    break;
 
-                if (f >= 1f)
-                {
-                    Destroy(c.raiz.gameObject);
-                    circulos.RemoveAt(i);
-                }
+                case EstadoCirculo.Resuelto:
+                    float f = (t - c.tResuelto) / DURACION_DESVANECER;
+                    c.grupo.alpha = 1f - Mathf.Clamp01(f);
+
+                    if (f >= 1f)
+                    {
+                        Destroy(c.raiz.gameObject);
+                        circulos.RemoveAt(i);
+                    }
+                    break;
             }
         }
     }
 
     private void ProcesarClic()
     {
+        if (activo == null) return;
+
         Vector2 pantalla = Mouse.current.position.ReadValue();
         RectTransformUtility.ScreenPointToLocalPointInRectangle(contenedor, pantalla, null, out Vector2 local);
 
-        CirculoOsu elegido = null;
-        foreach (CirculoOsu c in circulos)
-        {
-            if (c.resuelto) continue;
-            if (Vector2.Distance(local, c.pos) > radioPx * 1.15f) continue;
+        if (Vector2.Distance(local, activo.pos) > radioPx * 1.15f) return;
 
-            if (elegido == null || c.llegada < elegido.llegada)
-                elegido = c;
-        }
-
-        if (elegido == null) return;
-
-        float diferencia = t - elegido.llegada;
+        float diferencia = t - activo.llegada;
 
         if (Mathf.Abs(diferencia) <= ventanaAcierto)
-            Resolver(elegido, true);
+            Resolver(activo, true);
         else if (diferencia < -ventanaAcierto && diferencia >= -ventanaFallo)
-            Resolver(elegido, false);
+            Resolver(activo, false);
     }
 
     private void Resolver(CirculoOsu c, bool acierto)
     {
-        if (c.resuelto) return;
+        if (c.estado == EstadoCirculo.Resuelto) return;
 
-        c.resuelto = true;
+        c.estado = EstadoCirculo.Resuelto;
         c.tResuelto = t;
         c.disco.color = acierto ? colorAcierto : colorFallo;
         c.anillo.gameObject.SetActive(false);
+        if (activo == c) activo = null;
 
         resueltos++;
         if (acierto) aciertos++;
@@ -411,7 +444,14 @@ public class EventoColillasLatas : EventoBase
         {
             terminando = true;
             timerFin = ESPERA_FINAL;
+            return;
         }
+
+        // Se activa el siguiente. Si todavía no había vista previa (clic muy temprano), se crea ahora.
+        CirculoOsu proximo = siguiente ?? (generados < numeroCirculos ? GenerarCirculo() : null);
+        siguiente = null;
+        if (proximo != null)
+            Activar(proximo);
     }
 
     private void ActualizarTextoProgreso()

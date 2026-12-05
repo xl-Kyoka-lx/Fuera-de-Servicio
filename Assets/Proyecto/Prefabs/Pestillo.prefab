@@ -54,7 +54,7 @@ MonoBehaviour:
   escalaInicialAnillo: 3
   tiempoInicial: 0.6
   tiempoAproximacion: 0.5
-  ventanaAcierto: 0.01
+  ventanaAcierto: 0.1
   ventanaFallo: 2
   repetirHastaAcertar: 1
   intentosMaximos: 1

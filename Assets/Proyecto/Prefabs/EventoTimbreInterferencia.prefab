@@ -44,4 +44,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 276150700d6242a2ac2c96925774d594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventoTimbreInterferencia
+  duracionMaxima: 10
+  mensajeInicial: "\xA1Interferencia en la se\xF1al! Memoriza el c\xF3digo"
+  mensajeRepetir: "Repite el c\xF3digo con {teclaTimbre}\n(toque = \u2022   mantener = \u2014)"
+  mensajeExito: "\xA1Se\xF1al clara! Cabina de abajo lista"
+  mensajeConfusion: "\xA1Se confundieron las cabinas! Coordinando de nuevo..."
+  colorMensaje: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  colorActual: {r: 1, g: 1, b: 1, a: 1}
+  colorError: {r: 1, g: 0, b: 0, a: 1}
+  indicadorCorto: '*timbre corto*'
+  indicadorLargo: '*timbre laaargo*'
+  largoMinimo: 3
+  largoMaximo: 5
+  esperaAntesDeEmpezar: 0.8
+  duracionCorto: 0.25
+  duracionLargo: 0.8
+  pausaEntreTimbres: 0.4
+  probabilidadRuido: 0.683
+  caracteresRuido: '#%&*~/\|'
+  umbralLargo: 0.35
+  tiempoMaximoSinPresionar: 4
+  segundosDeRetraso: 10
+  popularidadPerdida: 5
+  detenerTiempo: 1
   inputActions: {fileID: -944628639613478452, guid: fdbfd515e0b7b6248865016c5937f77a, type: 3}

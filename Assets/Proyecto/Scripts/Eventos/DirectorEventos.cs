@@ -9,7 +9,8 @@ public class DirectorEventos : MonoBehaviour
         AlPulsarW,
         AlArrancar,
         AlLlegar,
-        AlCabinaLista
+        AlCabinaLista,
+        EnViaje
     }
 
     [Header("Referencias")]
@@ -18,6 +19,8 @@ public class DirectorEventos : MonoBehaviour
     public ClockManager clockManager;
     [Tooltip("Si se deja vacío, se busca solo en la escena")]
     public ProcesoPartida procesoPartida;
+    [Tooltip("Si se deja vacío, se busca solo en la escena")]
+    public AscensorManager ascensorManager;
 
     [Header("Eventos de mantenimiento por día")]
     [Tooltip("Cantidad con el mantenimiento en 100%")]
@@ -68,6 +71,7 @@ public class DirectorEventos : MonoBehaviour
         if (clockManager == null) clockManager = FindAnyObjectByType<ClockManager>();
         if (procesoPartida == null) procesoPartida = ProcesoPartida.Instance;
         if (procesoPartida == null) procesoPartida = FindAnyObjectByType<ProcesoPartida>();
+        if (ascensorManager == null) ascensorManager = FindAnyObjectByType<AscensorManager>();
 
         if (procesoPartida != null)
         {
@@ -132,7 +136,8 @@ public class DirectorEventos : MonoBehaviour
 
         foreach (var p in programados)
         {
-            if (p.lanzado || p.momento != Momento.CualquierMomento || p.tiempo > tiempoDia) continue;
+            if (p.lanzado || p.tiempo > tiempoDia) continue;
+            if (p.momento != Momento.CualquierMomento && !(p.momento == Momento.EnViaje && EnViaje())) continue;
 
             if (estadoManager.LanzarConfig(p.config))
             {
@@ -144,6 +149,12 @@ public class DirectorEventos : MonoBehaviour
                 break;
             }
         }
+    }
+
+    // El ascensor va andando (no detenido a mitad de camino).
+    private bool EnViaje()
+    {
+        return ascensorManager != null && ascensorManager.enMovimiento && !ascensorManager.DetenidoEnRuta;
     }
 
     private void AlPulsarW()
@@ -312,6 +323,7 @@ public class DirectorEventos : MonoBehaviour
             if (config.prefab.GetComponent<EventoEngrase>() != null) return Momento.AlArrancar;
             if (config.prefab.GetComponent<EventoPuertaAtascada>() != null) return Momento.AlLlegar;
             if (config.prefab.GetComponent<EventoTimbreInterferencia>() != null) return Momento.AlCabinaLista;
+            if (config.prefab.GetComponent<EventoPoleaTrabada>() != null) return Momento.EnViaje;
         }
 
         if (config.sistema == TipoSistema.Limpieza) return Momento.AlLlegar;
